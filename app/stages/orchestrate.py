@@ -17,6 +17,7 @@ from app.stages.analyse import run_analysis
 from app.stages.apply_answer import apply_answer
 from app.stages.audit import run_audit
 from app.stages.select_question import run_question_selection
+from app.stages.finalise import run_finalisation
 
 
 @dataclass(frozen=True)
@@ -127,3 +128,46 @@ def submit_answer(
     )
 
     return run_orchestration(llm, answered)
+
+def _finalise_if_ready(
+    llm: BaseLLMClient,
+    session: Session,
+) -> Session:
+    """Generate the final specification when clarification has stopped."""
+    if session.phase is Phase.FINALISING:
+        return run_finalisation(llm, session)
+
+    return session
+
+
+def run_workflow(
+    llm: BaseLLMClient,
+    session: Session,
+) -> tuple[Session, OrchestrationReport]:
+    """Run orchestration and finalise automatically when ready."""
+    updated, report = run_orchestration(llm, session)
+    updated = _finalise_if_ready(llm, updated)
+
+    return updated, report
+
+
+def submit_answer_and_continue(
+    llm: BaseLLMClient,
+    session: Session,
+    *,
+    answer_kind: AnswerKind,
+    raw_answer: str,
+    selected_option_id: str | None = None,
+) -> tuple[Session, OrchestrationReport]:
+    """Submit a clarification answer and continue toward completion."""
+    updated, report = submit_answer(
+        llm,
+        session,
+        answer_kind=answer_kind,
+        raw_answer=raw_answer,
+        selected_option_id=selected_option_id,
+    )
+
+    updated = _finalise_if_ready(llm, updated)
+
+    return updated, report
