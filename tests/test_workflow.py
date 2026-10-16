@@ -1,9 +1,20 @@
-
+﻿
 from app.llm.fake import FakeLLM
+
 from app.schemas import (
+    AcceptanceCriterion,
     AnalysisProposal,
     AnswerKind,
     AnswerMode,
+    Decision,
+    DecisionStatus,
+    Evidence,
+    EvidenceSource,
+    EvidenceVerdict,
+    Outcome,
+    Category,
+    DecisionType,
+    Layer,
     EvidenceClaim,
     ImpactClaim,
     ImpactLevel,
@@ -12,8 +23,10 @@ from app.schemas import (
     QuestionOption,
     StopReason,
     Turn,
+    VerificationScenario,
     create_session,
 )
+
 from app.stages.finalise import FinalSpecProposal
 from app.stages.orchestrate import (
     run_workflow,
@@ -249,7 +262,34 @@ def test_workflow_finalises_when_question_budget_is_exhausted():
         stop_reason=StopReason.BUDGET_EXHAUSTED,
     )
 
-    llm = FakeLLM([valid_final_spec()])
+    llm = FakeLLM([
+        FinalSpecProposal(
+            requirement_statement="Users can delete their posts.",
+            acceptance_criteria=[
+                AcceptanceCriterion(
+                    id="AC-1",
+                    text=(
+                        "The deletion behaviour for post_restore_permissions "
+                        "remains unspecified until clarification."
+                    ),
+                    decision_keys=("post_restore_permissions",),
+                )
+            ],
+            scenarios=[
+                VerificationScenario(
+                    id="VS-1",
+                    title="Delete a post",
+                    given="A user has an existing post.",
+                    when="The user deletes the post.",
+                    then=(
+                        "The behaviour associated with post_restore_permissions "
+                        "remains unspecified until clarification."
+                    ),
+                    decision_keys=("post_restore_permissions",),
+                )
+            ],
+        )
+    ])
     updated = _finalise_if_ready(llm, session)
 
     assert updated.phase is Phase.COMPLETE
@@ -260,3 +300,4 @@ def test_workflow_finalises_when_question_budget_is_exhausted():
         is DecisionStatus.UNRESOLVED
     )
     assert len(llm.calls) == 1
+

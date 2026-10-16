@@ -34,12 +34,36 @@ Rules:
   explicit requirement evidence.
 - Do not invent features, business rules, limits, or implementation choices.
 - Treat unresolved decisions as unspecified. Do not silently choose an outcome.
+- Every unresolved decision must be explicitly represented in the final
+  specification as unspecified, not decided, or requiring clarification.
+- Do not describe any particular outcome of an unresolved decision as fact.
 - Write acceptance criteria as observable, testable requirements.
 - Write verification scenarios using Given, When, Then.
 - Every criterion and scenario must have a unique, stable ID.
 - Use decision_keys only for decision keys included in the input.
+- Link unresolved decisions to specification items that explicitly preserve
+  their unspecified status.
 - Return only the JSON object matching the requested schema.
 """
+
+
+# These phrases are deliberately checked by Python as well as requested
+# in the prompt. This is a lightweight guard, not a full semantic proof.
+_UNSPECIFIED_MARKERS = (
+    "unspecified",
+    "not specified",
+    "not yet specified",
+    "remains undecided",
+    "not decided",
+    "not yet decided",
+    "not defined",
+    "not yet defined",
+    "requires clarification",
+    "needs clarification",
+    "to be clarified",
+    "not determined",
+    "not yet determined",
+)
 
 
 def _session_context(session: Session) -> str:
@@ -68,32 +92,35 @@ def _session_context(session: Session) -> str:
                 f"  Status: {decision.status.value}",
             ])
 
-            if decision.status is DecisionStatus.RESOLVED_BY_TEXT:
+            if decision.status in (
+                DecisionStatus.RESOLVED_BY_TEXT,
+                DecisionStatus.RESOLVED_BY_USER,
+            ):
                 if decision.chosen_outcome_id:
                     outcome = next(
-                        item for item in decision.outcomes
-                        if item.id == decision.chosen_outcome_id
+                        (
+                            item
+                            for item in decision.outcomes
+                            if item.id == decision.chosen_outcome_id
+                        ),
+                        None,
                     )
-                    lines.append(f"  Chosen behaviour: {outcome.label}")
-                    lines.append(f"  Effect: {outcome.effect_in_scenario}")
+                    if outcome is not None:
+                        lines.append(
+                            f"  Chosen behaviour: {outcome.label}"
+                        )
+                        lines.append(
+                            f"  Effect: {outcome.effect_in_scenario}"
+                        )
                 elif decision.resolved_value:
-                    lines.append(f"  Resolved value: {decision.resolved_value}")
-
-            elif decision.status is DecisionStatus.RESOLVED_BY_USER:
-                if decision.chosen_outcome_id:
-                    outcome = next(
-                        item for item in decision.outcomes
-                        if item.id == decision.chosen_outcome_id
+                    lines.append(
+                        f"  Resolved value: {decision.resolved_value}"
                     )
-                    lines.append(f"  Chosen behaviour: {outcome.label}")
-                    lines.append(f"  Effect: {outcome.effect_in_scenario}")
-                elif decision.resolved_value:
-                    lines.append(f"  Resolved value: {decision.resolved_value}")
 
             elif decision.status is DecisionStatus.UNRESOLVED:
                 lines.append(
-                    "  Instruction: Do not assume an outcome; represent "
-                    "the unspecified behaviour explicitly."
+                    "  Instruction: Do not assume an outcome. "
+                    "Represent this decision explicitly as unspecified."
                 )
 
             elif decision.status is DecisionStatus.NOT_MATERIAL:
@@ -117,6 +144,98 @@ def _session_context(session: Session) -> str:
     return "\n".join(lines)
 
 
+def _validate_decision_references(
+    final_spec: FinalSpec,
+    session: Session,
+) -> None:
+    """Reject specification items that reference unknown decisions."""
+    known_keys = set(session.decisions)
+
+    items = (
+        ("acceptance criterion", final_spec.acceptance_criteria),
+        ("verification scenario", final_spec.scenarios),
+    )
+
+    for label, entries in items:
+        for entry in entries:
+            unknown_keys = set(entry.decision_keys) - known_keys
+
+            if unknown_keys:
+                raise ValueError(
+                    f"{label} {entry.id} references unknown decision keys: "
+                    + ", ".join(sorted(unknown_keys))
+                )
+
+
+def _validate_unresolved_decisions(
+    final_spec: FinalSpec,
+    session: Session,
+) -> None:
+    """Require unresolved decisions to remain explicitly unspecified."""
+    unresolved_keys = {
+        decision.key
+        for decision in session.decisions.values()
+        if decision.status is DecisionStatus.UNRESOLVED
+    }
+
+    if not unresolved_keys:
+        return
+
+    entries = [
+        (
+            "acceptance criterion",
+            entry.id,
+            entry.decision_keys,
+            entry.text,
+        )
+        for entry in final_spec.acceptance_criteria
+    ]
+
+    entries.extend(
+        (
+            "verification scenario",
+            entry.id,
+            entry.decision_keys,
+            " ".join((
+                entry.title,
+                entry.given,
+                entry.when,
+                entry.then,
+            )),
+        )
+        for entry in final_spec.scenarios
+    )
+
+    referenced_unresolved: set[str] = set()
+
+    for label, entry_id, decision_keys, text in entries:
+        linked_unresolved = set(decision_keys) & unresolved_keys
+
+        if not linked_unresolved:
+            continue
+
+        referenced_unresolved.update(linked_unresolved)
+        normalised_text = " ".join(text.lower().split())
+
+        if not any(
+            marker in normalised_text
+            for marker in _UNSPECIFIED_MARKERS
+        ):
+            raise ValueError(
+                f"{label} {entry_id} references unresolved decision(s) "
+                f"{', '.join(sorted(linked_unresolved))} but does not "
+                "explicitly preserve their unresolved behaviour"
+            )
+
+    missing_keys = unresolved_keys - referenced_unresolved
+
+    if missing_keys:
+        raise ValueError(
+            "unresolved decisions must be explicitly represented in the "
+            "final specification: " + ", ".join(sorted(missing_keys))
+        )
+
+
 def run_finalisation(
     llm: BaseLLMClient,
     session: Session,
@@ -131,7 +250,6 @@ def run_finalisation(
     if session.stop_reason is None:
         raise ValueError("finalisation requires a stop reason")
 
-    # NO_UNRESOLVED must never leave candidate decisions behind.
     if session.stop_reason is StopReason.NO_UNRESOLVED:
         open_decisions = [
             decision.key
@@ -159,6 +277,9 @@ def run_finalisation(
         acceptance_criteria=tuple(proposal.acceptance_criteria),
         scenarios=tuple(proposal.scenarios),
     )
+
+    _validate_decision_references(final_spec, session)
+    _validate_unresolved_decisions(final_spec, session)
 
     return session.with_changes(
         phase=Phase.COMPLETE,
