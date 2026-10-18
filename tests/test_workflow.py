@@ -269,7 +269,7 @@ def test_workflow_finalises_when_question_budget_is_exhausted():
                 AcceptanceCriterion(
                     id="AC-1",
                     text=(
-                        "The deletion behaviour for post_restore_permissions "
+                            "Users can delete their posts; the behaviour for post_restore_permissions "
                         "remains unspecified until clarification."
                     ),
                     decision_keys=("post_restore_permissions",),

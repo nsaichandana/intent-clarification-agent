@@ -1,0 +1,257 @@
+{
+  "model": "qwen2.5:3b",
+  "prompt_version": 4,
+  "prompt_sha256": "4c7712f234949ee096a46e0a7a4786f2b3dd98590b48fcc5d62e383841a3b741",
+  "configuration": {
+    "model": "qwen2.5:3b",
+    "temperature": 0.0,
+    "num_ctx": 4096,
+    "keep_alive": "10m",
+    "max_attempts": 2,
+    "seed": 0
+  },
+  "runs": [
+    {
+      "requirement": "Users can permanently delete their posts.",
+      "context": "",
+      "user_answers": [],
+      "seconds": 84.5,
+      "llm_calls": 1,
+      "output_tokens": 248,
+      "prompt_tokens": 704,
+      "ollama_total_seconds": 84.34,
+      "proposed": 2,
+      "raw_reply": "{\n  \"choice_candidates\": [\n    {\n      \"anchor\": \"users_can_permanently_delete_posts\",\n      \"key\": \"post_deletion_confirmation\",\n      \"category\": \"state\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"Confirmation prompt before permanent deletion\",\n      \"divergence_scenario\": \"A user attempts to delete a post without confirmation\",\n      \"outcomes\": [\n        {\n          \"label\": \"Prompt with confirmation\",\n          \"effect_in_scenario\": \"A prompt asks for confirmation before deletion\"\n        },\n        {\n          \"label\": \"No prompt, immediate deletion\",\n          \"effect_in_scenario\": \"The post is deleted without any prompt\"\n        }\n      ]\n    }\n  ],\n  \"value_candidates\": [\n    {\n      \"anchor\": \"users_can_permanently_delete_posts\",\n      \"key\": \"post_deletion_triggers\",\n      \"category\": \"failure\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"What triggers a permanent deletion\",\n      \"divergence_scenario\": \"A user attempts to delete a post without a trigger\",\n      \"parameter_name\": \"post_deletion_trigger\",\n      \"parameter_unit\": \"actions\"\n    }\n  ]\n}",
+      "accepted": [],
+      "rejected": [
+        {
+          "raw_key": "post_deletion_confirmation",
+          "summary": "Confirmation prompt before permanent deletion",
+          "reasons": [
+            "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+            "confirmation behavior is unsupported by the requirement, context, or user answers",
+            "deletion trigger or count is unsupported for explicit permanent deletion"
+          ],
+          "analysis_pass": 0
+        },
+        {
+          "raw_key": "post_deletion_triggers",
+          "summary": "What triggers a permanent deletion",
+          "reasons": [
+            "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+            "deletion trigger or count is unsupported for explicit permanent deletion"
+          ],
+          "analysis_pass": 0
+        }
+      ]
+    },
+    {
+      "requirement": "Users can delete their posts.",
+      "context": "",
+      "user_answers": [],
+      "seconds": 43.4,
+      "llm_calls": 1,
+      "output_tokens": 265,
+      "prompt_tokens": 703,
+      "ollama_total_seconds": 43.37,
+      "proposed": 2,
+      "raw_reply": "{\n  \"choice_candidates\": [\n    {\n      \"anchor\": \"delete their posts\",\n      \"key\": \"post_deletion_permission\",\n      \"category\": \"authorization\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"Who can delete their own posts\",\n      \"divergence_scenario\": \"A user attempts to delete a post they did not create\",\n      \"outcomes\": [\n        {\n          \"label\": \"Only the original poster\",\n          \"effect_in_scenario\": \"The user is prompted to confirm the deletion and is only able to delete their own posts\"\n        },\n        {\n          \"label\": \"Anyone who can see the post\",\n          \"effect_in_scenario\": \"The user can delete any post they can see, including those created by others\"\n        }\n      ]\n    }\n  ],\n  \"value_candidates\": [\n    {\n      \"anchor\": \"delete their posts\",\n      \"key\": \"post_deletion_permission\",\n      \"category\": \"authorization\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"Who can delete their own posts\",\n      \"divergence_scenario\": \"A user attempts to delete a post they did not create\",\n      \"parameter_name\": \"post_deletion_permission\",\n      \"parameter_unit\": \"user_role\"\n    }\n  ]\n}",
+      "accepted": [
+        {
+          "key": "post_deletion_semantics",
+          "anchor": "delete their posts",
+          "category": "state",
+          "decision_type": "choice",
+          "summary": "Whether a deleted post can be restored",
+          "divergence_scenario": "A user deletes a post and later wants it back",
+          "outcomes": [
+            {
+              "id": "o1",
+              "label": "Recoverable",
+              "effect_in_scenario": "The user can restore the post"
+            },
+            {
+              "id": "o2",
+              "label": "Final",
+              "effect_in_scenario": "The user cannot restore the post"
+            }
+          ],
+          "parameter_name": "",
+          "parameter_unit": "",
+          "evidence": null,
+          "evidence_verdict": null,
+          "is_material": null,
+          "impact_level": null,
+          "impact_reason": "",
+          "status": "candidate",
+          "chosen_outcome_id": null,
+          "resolved_value": null
+        }
+      ],
+      "rejected": [
+        {
+          "raw_key": "post_deletion_permission",
+          "summary": "Who can delete their own posts",
+          "reasons": [
+            "confirmation behavior is unsupported by the requirement, context, or user answers"
+          ],
+          "analysis_pass": 0
+        },
+        {
+          "raw_key": "post_deletion_permission",
+          "summary": "Who can delete their own posts",
+          "reasons": [
+            "VALUE candidate describes a permission or role, not a quantitative parameter"
+          ],
+          "analysis_pass": 0
+        }
+      ]
+    },
+    {
+      "requirement": "The system should lock an account after failed login attempts.",
+      "context": "",
+      "user_answers": [],
+      "seconds": 45.2,
+      "llm_calls": 1,
+      "output_tokens": 260,
+      "prompt_tokens": 708,
+      "ollama_total_seconds": 45.17,
+      "proposed": 2,
+      "raw_reply": "{\n  \"choice_candidates\": [\n    {\n      \"anchor\": \"lock_account_after_failed_attempts\",\n      \"key\": \"account_lock_threshold\",\n      \"category\": \"failure\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"How many failed login attempts before an account is locked\",\n      \"divergence_scenario\": \"A user attempts to log in multiple times with incorrect credentials\",\n      \"outcomes\": [\n        {\n          \"label\": \"Account remains unlocked\",\n          \"effect_in_scenario\": \"The user can continue to log in with incorrect credentials without account lock\"\n        },\n        {\n          \"label\": \"Account is locked\",\n          \"effect_in_scenario\": \"The user cannot log in until the account is manually unlocked\"\n        }\n      ]\n    }\n  ],\n  \"value_candidates\": [\n    {\n      \"anchor\": \"lock_account_after_failed_attempts\",\n      \"key\": \"account_lock_threshold\",\n      \"category\": \"boundary\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"How many failed login attempts before an account is locked\",\n      \"divergence_scenario\": \"A user attempts to log in multiple times with incorrect credentials\",\n      \"parameter_name\": \"threshold\",\n      \"parameter_unit\": \"login attempts\"\n    }\n  ]\n}",
+      "accepted": [
+        {
+          "key": "account_lock_threshold",
+          "anchor": "failed login attempts",
+          "category": "failure",
+          "decision_type": "value",
+          "summary": "Number of failed login attempts before account lock",
+          "divergence_scenario": "Accounts lock after different numbers of failed login attempts",
+          "outcomes": [],
+          "parameter_name": "number of failed login attempts",
+          "parameter_unit": "attempts",
+          "evidence": null,
+          "evidence_verdict": null,
+          "is_material": null,
+          "impact_level": null,
+          "impact_reason": "",
+          "status": "candidate",
+          "chosen_outcome_id": null,
+          "resolved_value": null
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "requirement": "Users can permanently delete their posts.",
+      "context": "",
+      "user_answers": [],
+      "seconds": 43.1,
+      "llm_calls": 1,
+      "output_tokens": 250,
+      "prompt_tokens": 704,
+      "ollama_total_seconds": 43.05,
+      "proposed": 2,
+      "raw_reply": "{\n  \"choice_candidates\": [\n    {\n      \"anchor\": \"users_can_permanently_delete_posts\",\n      \"key\": \"post_deletion_confirmation\",\n      \"category\": \"state\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"Confirmation required before deletion\",\n      \"divergence_scenario\": \"A user deletes a post without confirmation\",\n      \"outcomes\": [\n        {\n          \"label\": \"No confirmation required\",\n          \"effect_in_scenario\": \"The user can delete the post immediately without any warning\"\n        },\n        {\n          \"label\": \"Confirmation prompt\",\n          \"effect_in_scenario\": \"The user is prompted to confirm the deletion before it is executed\"\n        }\n      ]\n    }\n  ],\n  \"value_candidates\": [\n    {\n      \"anchor\": \"users_can_permanently_delete_posts\",\n      \"key\": \"post_deletion_triggers\",\n      \"category\": \"failure\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"How many attempts before deletion is permanent\",\n      \"divergence_scenario\": \"A user attempts to delete a post multiple times\",\n      \"parameter_name\": \"deletion_attempts\",\n      \"parameter_unit\": \"times\"\n    }\n  ]\n}",
+      "accepted": [],
+      "rejected": [
+        {
+          "raw_key": "post_deletion_confirmation",
+          "summary": "Confirmation required before deletion",
+          "reasons": [
+            "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+            "confirmation behavior is unsupported by the requirement, context, or user answers"
+          ],
+          "analysis_pass": 0
+        },
+        {
+          "raw_key": "post_deletion_triggers",
+          "summary": "How many attempts before deletion is permanent",
+          "reasons": [
+            "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+            "deletion trigger or count is unsupported for explicit permanent deletion"
+          ],
+          "analysis_pass": 0
+        }
+      ]
+    },
+    {
+      "requirement": "Users can delete their posts.",
+      "context": "",
+      "user_answers": [],
+      "seconds": 17.2,
+      "llm_calls": 1,
+      "output_tokens": 104,
+      "prompt_tokens": 703,
+      "ollama_total_seconds": 17.22,
+      "proposed": 1,
+      "raw_reply": "{\"choice_candidates\":[{\"anchor\":\"delete their posts\",\"key\":\"post_deletion_permission\",\"category\":\"authorization\",\"layer\":\"behaviour\",\"summary\":\"Who can delete their own posts\",\"divergence_scenario\":\"A user attempts to delete a post they did not create\",\"outcomes\":[{\"label\":\"Only the creator\",\"effect_in_scenario\":\"The user can only delete their own posts\"},{\"label\":\"Anyone with the post ID\",\"effect_in_scenario\":\"The user can delete any post they have access to\"}]}],\"value_candidates\":[]}",
+      "accepted": [
+        {
+          "key": "post_deletion_semantics",
+          "anchor": "delete their posts",
+          "category": "state",
+          "decision_type": "choice",
+          "summary": "Whether a deleted post can be restored",
+          "divergence_scenario": "A user deletes a post and later wants it back",
+          "outcomes": [
+            {
+              "id": "o1",
+              "label": "Recoverable",
+              "effect_in_scenario": "The user can restore the post"
+            },
+            {
+              "id": "o2",
+              "label": "Final",
+              "effect_in_scenario": "The user cannot restore the post"
+            }
+          ],
+          "parameter_name": "",
+          "parameter_unit": "",
+          "evidence": null,
+          "evidence_verdict": null,
+          "is_material": null,
+          "impact_level": null,
+          "impact_reason": "",
+          "status": "candidate",
+          "chosen_outcome_id": null,
+          "resolved_value": null
+        }
+      ],
+      "rejected": []
+    },
+    {
+      "requirement": "The system should lock an account after failed login attempts.",
+      "context": "",
+      "user_answers": [],
+      "seconds": 44.5,
+      "llm_calls": 1,
+      "output_tokens": 260,
+      "prompt_tokens": 708,
+      "ollama_total_seconds": 44.51,
+      "proposed": 2,
+      "raw_reply": "{\n  \"choice_candidates\": [\n    {\n      \"anchor\": \"lock_account_after_failed_attempts\",\n      \"key\": \"account_lock_threshold\",\n      \"category\": \"failure\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"How many failed login attempts before an account is locked\",\n      \"divergence_scenario\": \"A user attempts to log in multiple times with incorrect credentials\",\n      \"outcomes\": [\n        {\n          \"label\": \"Account remains unlocked\",\n          \"effect_in_scenario\": \"The user can continue to log in with incorrect credentials without account lock\"\n        },\n        {\n          \"label\": \"Account is locked\",\n          \"effect_in_scenario\": \"The user cannot log in until the account is manually unlocked\"\n        }\n      ]\n    }\n  ],\n  \"value_candidates\": [\n    {\n      \"anchor\": \"lock_account_after_failed_attempts\",\n      \"key\": \"account_lock_threshold\",\n      \"category\": \"boundary\",\n      \"layer\": \"behaviour\",\n      \"summary\": \"How many failed login attempts before an account is locked\",\n      \"divergence_scenario\": \"A user attempts to log in multiple times with incorrect credentials\",\n      \"parameter_name\": \"threshold\",\n      \"parameter_unit\": \"login attempts\"\n    }\n  ]\n}",
+      "accepted": [
+        {
+          "key": "account_lock_threshold",
+          "anchor": "failed login attempts",
+          "category": "failure",
+          "decision_type": "value",
+          "summary": "Number of failed login attempts before account lock",
+          "divergence_scenario": "Accounts lock after different numbers of failed login attempts",
+          "outcomes": [],
+          "parameter_name": "number of failed login attempts",
+          "parameter_unit": "attempts",
+          "evidence": null,
+          "evidence_verdict": null,
+          "is_material": null,
+          "impact_level": null,
+          "impact_reason": "",
+          "status": "candidate",
+          "chosen_outcome_id": null,
+          "resolved_value": null
+        }
+      ],
+      "rejected": []
+    }
+  ]
+}

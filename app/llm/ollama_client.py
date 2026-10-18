@@ -71,7 +71,7 @@ class OllamaClient(BaseLLMClient):
                 model=self.model,
                 messages=messages,
                 format=schema.model_json_schema(),
-                options={"temperature": self.temperature, "num_ctx": self.num_ctx},
+                options={"temperature": self.temperature, "num_ctx": self.num_ctx, "seed": 0},
                 keep_alive=self.keep_alive,
             )
         except (ConnectionError, ollama.ResponseError, ollama.RequestError, httpx.HTTPError) as error:

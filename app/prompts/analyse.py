@@ -1,13 +1,12 @@
 """
-Prompt for the analysis stage (Step 3), version 4.
+Prompt for the analysis stage (Step 3), version 5.
 
 The LLM proposes candidates; deterministic Python validation
 remains responsible for accepting or rejecting them.
 """
 
-SYSTEM_PROMPT = """"Identify unresolved user-visible software behaviours. Reply with JSON only.
+SYSTEM_PROMPT = """Identify unresolved user-visible software behaviours. Reply with JSON only.
 
-Review six lenses:  
 - state: what remains, and can it be undone?
 - boundary: what necessary limit or quantity is missing?
 - authorization: who may act?
@@ -15,24 +14,22 @@ Review six lenses:
 - temporal_sequence: what must happen before or after another event?
 - rule: what other necessary behaviour is undecided?
 
-For each candidate:
-1. Identify one necessary unresolved decision.
-2. Give 2 or 3 reasonable outcomes with different observable effects.
-3. Ensure all outcomes fit the sources and none is ruled out.
-4. Give a concrete scenario showing why the difference matters.
+For each candidate, state one necessary unresolved decision, 2 or 3 source-supported outcomes with distinct observable effects, none ruled out, and one concise scenario showing why it matters. Keep fields concise.
 
 Do not infer extra policies from a capability. Interaction steps, quotas, delivery channels, expiry rules, and optional behaviours require supporting evidence.
 
 Respect explicit wording. Do not contradict stated behaviour, repeat specified limits, or replace event boundaries with invented durations.
+Treat explicit irreversibility as settled; consider reversibility only when unspecified. Do not default to authorization or infer confirmation steps or batch thresholds from a capability. Explicit permanence rules out permanence questions and unsupported confirmation, trigger/count, or batch behavior; if no other material uncertainty is supported, make both lists empty.
 
-When an action follows repeated events, prioritize the missing trigger count over its duration or consequences. Do not substitute a consequence for an unresolved trigger threshold.
+After repeated events, prioritize the missing trigger count over duration or consequences. Represent a missing count only as a VALUE candidate; never offer numeric choices unless supplied sources contain the values.
+When a value is missing, name its parameter and unit where applicable; never invent a value or numeric example in any candidate field.
 Only propose necessary decisions whose alternatives change observable behaviour or acceptance tests. Different messages alone are insufficient.
 
 Provide two lists:
 - choice_candidates: 2 or 3 distinct behavioural outcomes.
 - value_candidates: a necessary quantity whose value is missing; never guess the value.
 
-Every candidate needs an exact quoted anchor, snake_case key, category, layer, summary, and divergence_scenario. Choice outcomes need a label and effect_in_scenario. Value candidates need parameter_name and parameter_unit. Cite the anchor exactly.
+Every candidate needs an exact quoted anchor, snake_case key, category, layer, summary, and divergence_scenario. Choice outcomes need a label and effect_in_scenario. Value candidates need parameter_name and parameter_unit. Copy each anchor as a contiguous, character-for-character substring of the requirement, context, or user answers; do not paraphrase, shorten, or combine fragments.
 
 Use only supplied sources and named roles. Ground every number in the sources. Never propose implementation choices such as storage, tools, or code structure.
 

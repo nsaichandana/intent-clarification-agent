@@ -1,0 +1,605 @@
+{
+  "dataset_id": "held_out_workflow_v1",
+  "model": "gemma3:4b",
+  "started_at_utc": "2026-10-18T13:42:07.328850+00:00",
+  "runs": [
+    {
+      "case_id": "clinic-scheduling-ambiguity",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+      "question_budget": 4,
+      "phase": "awaiting_answer",
+      "stop_reason": null,
+      "status": "incomplete",
+      "session": {
+        "session_id": "9111119361d74f50973df29700ffe311",
+        "requirement": {
+          "text": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "cancellation_fee_condition": {
+            "key": "cancellation_fee_condition",
+            "anchor": "cancellation fees may apply",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "When a cancellation fee applies",
+            "divergence_scenario": "A customer cancels and the fee policy determines whether a charge is made",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee applies",
+                "effect_in_scenario": "The customer is charged a cancellation fee"
+              },
+              {
+                "id": "o2",
+                "label": "No fee applies",
+                "effect_in_scenario": "The customer is not charged a cancellation fee"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "The fee applies only when cancellation is within 12 hours of the visit.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The decision directly impacts a core feature of the app – the application of cancellation fees, which is explicitly stated as a requirement and a key user interaction.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "The fee applies only when cancellation is within 12 hours of the visit."
+          },
+          "reminder_timing": {
+            "key": "reminder_timing",
+            "anchor": "reminders before appointments",
+            "category": "temporal_sequence",
+            "decision_type": "value",
+            "summary": "How long before an appointment the reminder is sent",
+            "divergence_scenario": "A patient’s appointment is scheduled for tomorrow and the reminder does not arrive",
+            "outcomes": [],
+            "parameter_name": "reminder timing",
+            "parameter_unit": "hours",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The patient reports that a reminder was not received for an appointment scheduled for tomorrow. This directly impacts the core functionality of the app – sending reminders – and the patient's ability to attend their appointment, therefore it is material.",
+            "status": "unresolved",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          },
+          "cancellation_fee_policy": {
+            "key": "cancellation_fee_policy",
+            "anchor": "cancellation fees may apply",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "What conditions trigger cancellation fees",
+            "divergence_scenario": "A patient cancels an appointment within 12 hours of the scheduled time",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee applies",
+                "effect_in_scenario": "The patient is charged a fee"
+              },
+              {
+                "id": "o2",
+                "label": "Fee does not apply",
+                "effect_in_scenario": "The patient is not charged a fee"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "cancellation fees may apply",
+              "source": "requirement",
+              "supported_outcome_id": "o1",
+              "excludes_others": true,
+              "exclusion_reason": "The source explicitly states that cancellation fees apply when cancellation is within 12 hours of the visit.",
+              "verified": true,
+              "start": 196,
+              "end": 223
+            },
+            "evidence_verdict": "resolving",
+            "is_material": null,
+            "impact_level": null,
+            "impact_reason": "",
+            "status": "resolved_by_text",
+            "chosen_outcome_id": "o1",
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "cancellation_window",
+            "summary": "The time window for cancellation fees",
+            "reasons": [
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "cancellation_fee_condition",
+              "text": "When a cancellation fee is applied, what happens to the customer's payment?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Fee applies"
+                },
+                {
+                  "id": "o2",
+                  "label": "No fee applies"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "custom_text",
+            "selected_option_id": null,
+            "raw_answer": "The fee applies only when cancellation is within 12 hours of the visit.",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": {
+          "decision_key": "reminder_timing",
+          "text": "How many hours before an appointment is the reminder sent?",
+          "answer_mode": "value_input",
+          "options": [],
+          "allow_custom": true
+        },
+        "question_budget": 4,
+        "phase": "awaiting_answer",
+        "stop_reason": null,
+        "final_spec": null
+      },
+      "error": null
+    },
+    {
+      "case_id": "community-garden-specified",
+      "expected_behavior": {
+        "clarification_expected": false,
+        "appropriate_abstention_expected": true
+      },
+      "prompt": "Build a community garden plot app. Members can view plots marked available or occupied, reserve an available plot, and cancel a reservation until 24 hours before its start date. The app emails a reservation receipt, and coordinators can mark a plot unavailable and export the current member roster.",
+      "question_budget": 4,
+      "phase": "awaiting_answer",
+      "stop_reason": null,
+      "status": "incomplete",
+      "session": {
+        "session_id": "84e110c654224e85aad8bd211776d7ae",
+        "requirement": {
+          "text": "Build a community garden plot app. Members can view plots marked available or occupied, reserve an available plot, and cancel a reservation until 24 hours before its start date. The app emails a reservation receipt, and coordinators can mark a plot unavailable and export the current member roster.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "reservation_cancellation_window": {
+            "key": "reservation_cancellation_window",
+            "anchor": "cancel a reservation",
+            "category": "temporal_sequence",
+            "decision_type": "choice",
+            "summary": "How long can a reservation be cancelled",
+            "divergence_scenario": "A member cancels a reservation within 24 hours of its start date",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Cancellation allowed",
+                "effect_in_scenario": "The member’s reservation is cancelled and a refund is processed"
+              },
+              {
+                "id": "o2",
+                "label": "Cancellation denied",
+                "effect_in_scenario": "The member’s reservation is retained and no refund is processed"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The requirement explicitly states that a reservation can be cancelled until 24 hours before its start date. This directly impacts the core functionality of the app.",
+            "status": "unresolved",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "cancellation_window_duration",
+            "summary": "The duration of the cancellation window",
+            "reasons": [
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": {
+          "decision_key": "reservation_cancellation_window",
+          "text": "If a member cancels a reservation within 24 hours of its start date, is the cancellation allowed?",
+          "answer_mode": "pick",
+          "options": [
+            {
+              "id": "o1",
+              "label": "Cancellation allowed"
+            },
+            {
+              "id": "o2",
+              "label": "Cancellation denied"
+            }
+          ],
+          "allow_custom": true
+        },
+        "question_budget": 4,
+        "phase": "awaiting_answer",
+        "stop_reason": null,
+        "final_spec": null
+      },
+      "error": null
+    },
+    {
+      "case_id": "volunteer-portal-missing-threshold",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a volunteer portal. Volunteers can create profiles, sign up for open shifts, and receive email confirmations. Coordinators can close filled shifts and export attendance. The system locks an account after failed sign-in attempts.",
+      "question_budget": 4,
+      "phase": "awaiting_answer",
+      "stop_reason": null,
+      "status": "incomplete",
+      "session": {
+        "session_id": "d19c1667b83b4981ba529ce3d5d8577d",
+        "requirement": {
+          "text": "Build a volunteer portal. Volunteers can create profiles, sign up for open shifts, and receive email confirmations. Coordinators can close filled shifts and export attendance. The system locks an account after failed sign-in attempts.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "lockout_threshold": {
+            "key": "lockout_threshold",
+            "anchor": "failed sign-in attempts",
+            "category": "failure",
+            "decision_type": "value",
+            "summary": "Number of failed login attempts before account lock",
+            "divergence_scenario": "Accounts lock after different numbers of failed login attempts",
+            "outcomes": [],
+            "parameter_name": "number of failed login attempts",
+            "parameter_unit": "attempts",
+            "evidence": {
+              "quote": "8 attempts",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The requirement states that accounts lock after failed sign-in attempts, directly impacting the system's behaviour and user access.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "8 attempts"
+          },
+          "email_confirmation_behaviour": {
+            "key": "email_confirmation_behaviour",
+            "anchor": "receive email confirmations",
+            "category": "failure",
+            "decision_type": "choice",
+            "summary": "What happens after a volunteer signs up for a shift",
+            "divergence_scenario": "A volunteer signs up for a shift but does not receive an email confirmation",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Confirmation email sent",
+                "effect_in_scenario": "The volunteer receives an email confirming their shift"
+              },
+              {
+                "id": "o2",
+                "label": "No email sent",
+                "effect_in_scenario": "The volunteer does not receive an email and the shift is not confirmed"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The user has attempted 8 sign-in attempts, suggesting a potential issue with the email confirmation process. If confirmations are not received, it directly impacts the volunteer's understanding of their shift commitment and the system's ability to reliably confirm sign-ups.",
+            "status": "unresolved",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "failed_login_attempts",
+            "summary": "Number of attempts before account lockout",
+            "reasons": [
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "lockout_threshold",
+              "text": "How many failed login attempts trigger an account lock?",
+              "answer_mode": "value_input",
+              "options": [],
+              "allow_custom": true
+            },
+            "answer_kind": "value",
+            "selected_option_id": null,
+            "raw_answer": "8 attempts",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": {
+          "decision_key": "email_confirmation_behaviour",
+          "text": "If a volunteer signs up for a shift and doesn't receive an email confirmation, what happens?",
+          "answer_mode": "pick",
+          "options": [
+            {
+              "id": "o1",
+              "label": "Confirmation email sent"
+            },
+            {
+              "id": "o2",
+              "label": "No email sent"
+            }
+          ],
+          "allow_custom": true
+        },
+        "question_budget": 4,
+        "phase": "awaiting_answer",
+        "stop_reason": null,
+        "final_spec": null
+      },
+      "error": null
+    },
+    {
+      "case_id": "equipment-rental-conflict",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+      "question_budget": 4,
+      "phase": "awaiting_answer",
+      "stop_reason": null,
+      "status": "incomplete",
+      "session": {
+        "session_id": "f4886805b1584ae9b90e50655c9592e4",
+        "requirement": {
+          "text": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "cancellation_fee_policy_conflict": {
+            "key": "cancellation_fee_policy_conflict",
+            "anchor": "cancellation fees apply to all cancellations",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "Which cancellation fee rule applies",
+            "divergence_scenario": "A customer cancels before pickup and the two stated rules produce different charges",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee-free until pickup",
+                "effect_in_scenario": "The customer cancels before pickup without paying a fee"
+              },
+              {
+                "id": "o2",
+                "label": "Fee on every cancellation",
+                "effect_in_scenario": "The customer is charged a fee for the cancellation"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "Cancellations made before pickup are fee-free; a fee applies after pickup time.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The requirement states a fee-free cancellation up to pickup, while the policy also states cancellation fees apply to all cancellations. This creates a conflict that must be resolved, directly impacting the customer's experience and the app's functionality.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "Cancellations made before pickup are fee-free; a fee applies after pickup time."
+          },
+          "pickup_time_duration": {
+            "key": "pickup_time_duration",
+            "anchor": "pickup time",
+            "category": "boundary",
+            "decision_type": "value",
+            "summary": "The duration of the rental period",
+            "divergence_scenario": "The pickup time is not accurately recorded",
+            "outcomes": [],
+            "parameter_name": "pickup time",
+            "parameter_unit": "hours",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The scenario states that inaccurate pickup time recording leads to cancellations being fee-free before pickup and incurring fees after, directly impacting the core rental functionality and user experience.",
+            "status": "unresolved",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "email_notification_delivery",
+            "summary": "What triggers the email notification",
+            "reasons": [
+              "confirmation behavior is unsupported by the requirement, context, or user answers"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "cancellation_fee_policy_conflict",
+              "text": "When a customer cancels a rental before pickup, which cancellation policy applies – fee-free until pickup or a fee for all cancellations?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Fee-free until pickup"
+                },
+                {
+                  "id": "o2",
+                  "label": "Fee on every cancellation"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "custom_text",
+            "selected_option_id": null,
+            "raw_answer": "Cancellations made before pickup are fee-free; a fee applies after pickup time.",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": {
+          "decision_key": "pickup_time_duration",
+          "text": "When a pickup time is not accurately recorded, how does the app determine the cancellation cutoff time?",
+          "answer_mode": "value_input",
+          "options": [],
+          "allow_custom": true
+        },
+        "question_budget": 4,
+        "phase": "awaiting_answer",
+        "stop_reason": null,
+        "final_spec": null
+      },
+      "error": null
+    },
+    {
+      "case_id": "pet-grooming-answer-partial-resolution",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+      "question_budget": 4,
+      "phase": "awaiting_answer",
+      "stop_reason": null,
+      "status": "incomplete",
+      "session": {
+        "session_id": "ecb7a7d11888493bb117c647a843f92c",
+        "requirement": {
+          "text": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "appointment_reminder_lead_time": {
+            "key": "appointment_reminder_lead_time",
+            "anchor": "sends a reminder before each visit",
+            "category": "temporal_sequence",
+            "decision_type": "value",
+            "summary": "How long before the event to send the reminder",
+            "divergence_scenario": "The reminder is sent at different times before the event",
+            "outcomes": [],
+            "parameter_name": "reminder lead time",
+            "parameter_unit": "hours",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The requirement explicitly states the app sends a reminder before each visit, indicating a lead time is necessary to ensure timely notifications.",
+            "status": "unresolved",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          },
+          "cancellation_fee_condition": {
+            "key": "cancellation_fee_condition",
+            "anchor": "cancellation fees may apply",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "When a cancellation fee applies",
+            "divergence_scenario": "A customer cancels and the fee policy determines whether a charge is made",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee applies",
+                "effect_in_scenario": "The customer is charged a cancellation fee"
+              },
+              {
+                "id": "o2",
+                "label": "No fee applies",
+                "effect_in_scenario": "The customer is not charged a cancellation fee"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "cancellation fees may apply",
+              "source": "requirement",
+              "supported_outcome_id": "o1",
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": true,
+              "start": 82,
+              "end": 109
+            },
+            "evidence_verdict": "non_excluding",
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The decision directly impacts a core functionality of the app – the application of cancellation fees, which is explicitly stated in the requirement and forms a key part of the booking process.",
+            "status": "unresolved",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [],
+        "turns": [],
+        "pending_question": {
+          "decision_key": "appointment_reminder_lead_time",
+          "text": "At what time before a booking should the reminder notification be sent?",
+          "answer_mode": "value_input",
+          "options": [],
+          "allow_custom": true
+        },
+        "question_budget": 4,
+        "phase": "awaiting_answer",
+        "stop_reason": null,
+        "final_spec": null
+      },
+      "error": null
+    }
+  ]
+}

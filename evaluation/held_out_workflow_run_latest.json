@@ -1,0 +1,1267 @@
+{
+  "dataset_id": "held_out_workflow_v1",
+  "model": "qwen2.5:3b",
+  "started_at_utc": "2026-10-18T09:44:13.835657+00:00",
+  "runs": [
+    {
+      "case_id": "clinic-scheduling-ambiguity",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "session": {
+        "session_id": "a84a552e53764348a3e9a90c47867329",
+        "requirement": {
+          "text": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "appointment_rescheduling_fee": {
+            "key": "appointment_rescheduling_fee",
+            "anchor": "reschedule visits",
+            "category": "failure",
+            "decision_type": "choice",
+            "summary": "Cancellation fees for rescheduled appointments",
+            "divergence_scenario": "A patient reschedules an appointment and the system does not apply a fee",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "No fee applied",
+                "effect_in_scenario": "The patient is charged the full appointment fee upon cancellation"
+              },
+              {
+                "id": "o2",
+                "label": "Fee applied",
+                "effect_in_scenario": "The patient is charged the rescheduling fee upon cancellation"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "No fee applied",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "Choosing not to apply a cancellation fee for rescheduled appointments would result in patients being charged the full appointment fee upon cancellation, which is a significant financial impact for the patient and could lead to dissatisfaction and potential legal issues if the full fee is not covered by insurance or other means.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": "o1",
+            "resolved_value": null
+          },
+          "cancellation_fee_percentage": {
+            "key": "cancellation_fee_percentage",
+            "anchor": "cancellation fees",
+            "category": "rule",
+            "decision_type": "value",
+            "summary": "Percentage of the appointment fee for cancellation",
+            "divergence_scenario": "A patient cancels an appointment and the system does not apply the cancellation fee",
+            "outcomes": [],
+            "parameter_name": "percentage",
+            "parameter_unit": "%",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "The scenario describes a situation where the cancellation fee is not applied, which does not change observable behavior, does not affect the acceptance criteria, and does not result in any user-visible result. The patient cancels the appointment, but the system does not charge the cancellation fee, which is not a significant change from the expected behavior of the system.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "unavailable_slot_duration",
+            "summary": "How long a slot is blocked when a clinic is unavailable",
+            "reasons": [
+              "number(s) not present in the requirement or context: 5"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "reminder_lead_time",
+            "summary": "How long before an appointment the reminder is sent",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "cancellation_fee_percentage",
+            "summary": "Percentage of cancellation fee applied",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_percentage'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "cancellation_fee_percentage",
+            "summary": "Percentage of cancellation fee applied",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_percentage'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "appointment_rescheduling_fee",
+              "text": "What is the fee policy for rescheduled appointments in the clinic scheduling app?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "No fee applied"
+                },
+                {
+                  "id": "o2",
+                  "label": "Fee applied"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "option",
+            "selected_option_id": "o1",
+            "raw_answer": "No fee applied",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+          "acceptance_criteria": [
+            {
+              "id": "AC-1",
+              "text": "Patients can book and reschedule appointments without any cancellation fees.",
+              "decision_keys": []
+            },
+            {
+              "id": "AC-2",
+              "text": "Patients can cancel appointments, and the app applies a cancellation fee as per the clinic's policy.",
+              "decision_keys": []
+            },
+            {
+              "id": "AC-3",
+              "text": "The cancellation fee is calculated based on the appointment fee, as determined by the clinic.",
+              "decision_keys": []
+            },
+            {
+              "id": "AC-4",
+              "text": "The clinic can block unavailable slots and the app sends reminders before appointments.",
+              "decision_keys": []
+            },
+            {
+              "id": "AC-5",
+              "text": "The app sends reminders before appointments.",
+              "decision_keys": []
+            },
+            {
+              "id": "AC-6",
+              "text": "The app allows clinics to apply a cancellation fee for rescheduled appointments, as per the chosen policy.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "SC-1",
+              "title": "Patient books an appointment",
+              "given": "A patient books an appointment with a clinic.",
+              "when": "The patient schedules the appointment.",
+              "then": "The patient is notified of the appointment details.",
+              "decision_keys": []
+            },
+            {
+              "id": "SC-2",
+              "title": "Patient reschedules an appointment without a fee",
+              "given": "A patient reschedules an appointment with a clinic.",
+              "when": "The patient reschedules the appointment.",
+              "then": "The patient is notified of the rescheduled appointment details.",
+              "decision_keys": []
+            },
+            {
+              "id": "SC-3",
+              "title": "Patient cancels an appointment with a fee",
+              "given": "A patient cancels an appointment with a clinic.",
+              "when": "The patient cancels the appointment.",
+              "then": "The patient is notified of the cancellation and the cancellation fee is applied.",
+              "decision_keys": []
+            },
+            {
+              "id": "SC-4",
+              "title": "Clinic blocks an unavailable slot",
+              "given": "A clinic blocks an unavailable slot for an appointment.",
+              "when": "The clinic blocks the slot.",
+              "then": "The app updates the appointment schedule to reflect the blocked slot.",
+              "decision_keys": []
+            },
+            {
+              "id": "SC-5",
+              "title": "App sends reminders before appointments",
+              "given": "An appointment is scheduled with a clinic.",
+              "when": "The appointment is scheduled.",
+              "then": "The app sends a reminder to the patient before the appointment.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "community-garden-specified",
+      "expected_behavior": {
+        "clarification_expected": false,
+        "appropriate_abstention_expected": true
+      },
+      "prompt": "Build a community garden plot app. Members can view plots marked available or occupied, reserve an available plot, and cancel a reservation until 24 hours before its start date. The app emails a reservation receipt, and coordinators can mark a plot unavailable and export the current member roster.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "session": {
+        "session_id": "c2cf2e412cad4206bbbff712152548b3",
+        "requirement": {
+          "text": "Build a community garden plot app. Members can view plots marked available or occupied, reserve an available plot, and cancel a reservation until 24 hours before its start date. The app emails a reservation receipt, and coordinators can mark a plot unavailable and export the current member roster.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {},
+        "rejected": [
+          {
+            "raw_key": "reservation_duration",
+            "summary": "How long a plot reservation lasts before it can be canceled",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+              "confirmation behavior is unsupported by the requirement, context, or user answers"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "reservation_duration",
+            "summary": "How long a plot reservation lasts before it can be canceled",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a community garden plot app where members can view available and occupied plots, reserve an available plot, cancel a reservation 24 hours before its start, receive a reservation receipt, and coordinators can mark a plot unavailable and export the current member roster.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "Members can view available and occupied plots.",
+              "decision_keys": []
+            },
+            {
+              "id": "A2",
+              "text": "Members can reserve an available plot.",
+              "decision_keys": []
+            },
+            {
+              "id": "A3",
+              "text": "Members can cancel a reservation 24 hours before its start date.",
+              "decision_keys": []
+            },
+            {
+              "id": "A4",
+              "text": "Members receive a reservation receipt via email.",
+              "decision_keys": []
+            },
+            {
+              "id": "A5",
+              "text": "Coordinators can mark a plot as unavailable.",
+              "decision_keys": []
+            },
+            {
+              "id": "A6",
+              "text": "Coordinators can export the current member roster.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Member views available plots",
+              "given": "A member logs into the app and navigates to the plot view page.",
+              "when": "The member selects the 'Available Plots' tab.",
+              "then": "The member sees a list of available plots.",
+              "decision_keys": []
+            },
+            {
+              "id": "S2",
+              "title": "Member reserves an available plot",
+              "given": "A member logs into the app and selects an available plot.",
+              "when": "The member clicks the 'Reserve' button.",
+              "then": "The member is redirected to a confirmation page with details of the reserved plot.",
+              "decision_keys": []
+            },
+            {
+              "id": "S3",
+              "title": "Member cancels a reservation 24 hours before its start",
+              "given": "A member logs into the app and selects a reserved plot.",
+              "when": "The member clicks the 'Cancel Reservation' button.",
+              "then": "The member receives an email receipt and the reservation is canceled.",
+              "decision_keys": []
+            },
+            {
+              "id": "S4",
+              "title": "Coordinators mark a plot as unavailable",
+              "given": "A coordinator logs into the app and selects a plot.",
+              "when": "The coordinator clicks the 'Mark Unavailable' button.",
+              "then": "The plot is marked as unavailable and the coordinator receives a notification.",
+              "decision_keys": []
+            },
+            {
+              "id": "S5",
+              "title": "Coordinators export the member roster",
+              "given": "A coordinator logs into the app and selects the 'Export Roster' option.",
+              "when": "The coordinator clicks the 'Export' button.",
+              "then": "The coordinator downloads a CSV file containing the current member roster.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "volunteer-portal-missing-threshold",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a volunteer portal. Volunteers can create profiles, sign up for open shifts, and receive email confirmations. Coordinators can close filled shifts and export attendance. The system locks an account after failed sign-in attempts.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "session": {
+        "session_id": "065a77c501614754807d0f8a4fed1267",
+        "requirement": {
+          "text": "Build a volunteer portal. Volunteers can create profiles, sign up for open shifts, and receive email confirmations. Coordinators can close filled shifts and export attendance. The system locks an account after failed sign-in attempts.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "profile_creation_restrictions": {
+            "key": "profile_creation_restrictions",
+            "anchor": "Volunteers can create profiles",
+            "category": "boundary",
+            "decision_type": "choice",
+            "summary": "What restrictions apply to volunteer profile creation",
+            "divergence_scenario": "A volunteer tries to create a profile with a duplicate email and receives a warning",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Profile creation is unrestricted",
+                "effect_in_scenario": "Volunteers can create profiles without any restrictions"
+              },
+              {
+                "id": "o2",
+                "label": "Duplicate email warning",
+                "effect_in_scenario": "Volunteers receive a warning if they try to create a profile with a duplicate email"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "Duplicate email warning",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "Choosing to allow volunteers to create profiles with duplicate emails would result in a situation where volunteers could create multiple profiles using the same email, leading to confusion and potential misuse of the system.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": "o2",
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "profile_creation_restrictions",
+            "summary": "What restrictions apply to volunteer profile creation",
+            "reasons": [
+              "duplicate of existing decision 'profile_creation_restrictions'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "account_lockout_threshold",
+            "summary": "How many failed sign-in attempts before an account is locked",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "profile_creation_restrictions",
+              "text": "What happens if a volunteer tries to create a profile with a duplicate email address? Does the system allow the profile creation or does it warn the volunteer and prevent the creation?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Profile creation is unrestricted"
+                },
+                {
+                  "id": "o2",
+                  "label": "Duplicate email warning"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "option",
+            "selected_option_id": "o2",
+            "raw_answer": "Duplicate email warning",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a volunteer portal. Volunteers can create profiles, sign up for open shifts, and receive email confirmations. Coordinators can close filled shifts and export attendance. The system locks an account after failed sign-in attempts.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "When a volunteer attempts to create a profile with a duplicate email address, the system warns the volunteer and prevents the creation of the profile.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Volunteer attempts to create a profile with a duplicate email address",
+              "given": "A volunteer attempts to create a profile with an email address that already exists in the system.",
+              "when": "The volunteer submits the profile creation form with the duplicate email address.",
+              "then": "The system displays a warning message to the volunteer and does not allow the profile creation.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "equipment-rental-conflict",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "session": {
+        "session_id": "87dda805ec6b46a9ad9ee288bf0b94e8",
+        "requirement": {
+          "text": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "pickup_time": {
+            "key": "pickup_time",
+            "anchor": "pickup time",
+            "category": "boundary",
+            "decision_type": "value",
+            "summary": "When to send pickup instructions",
+            "divergence_scenario": "Customers receive pickup instructions at different times and are confused",
+            "outcomes": [],
+            "parameter_name": "pickup_time",
+            "parameter_unit": "hours",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "Choosing a specific pickup time does not directly change observable behavior, acceptance criteria, or an important user-visible result. The confusion described is more related to the timing of instructions rather than the decision itself.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "cancellation_fee_policy",
+            "summary": "Policy for cancellation fees",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "email_notification_time",
+            "summary": "When to send email notification",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build an equipment rental app where customers can reserve available equipment and receive pickup instructions by email. Customers may cancel any rental without a fee up to pickup time, but all cancellations incur cancellation fees. Staff can mark equipment as unavailable for maintenance.",
+          "acceptance_criteria": [
+            {
+              "id": "A01",
+              "text": "Customers can reserve available equipment and receive pickup instructions by email.",
+              "decision_keys": []
+            },
+            {
+              "id": "A02",
+              "text": "Customers may cancel any rental without a fee up to pickup time.",
+              "decision_keys": []
+            },
+            {
+              "id": "A03",
+              "text": "All cancellations incur cancellation fees.",
+              "decision_keys": []
+            },
+            {
+              "id": "A04",
+              "text": "Staff can mark equipment as unavailable for maintenance.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S01",
+              "title": "Customer reserves equipment and receives pickup instructions",
+              "given": "A customer has reserved equipment and the pickup time is set.",
+              "when": "The customer reserves equipment and the pickup time is set.",
+              "then": "The customer receives pickup instructions by email.",
+              "decision_keys": []
+            },
+            {
+              "id": "S02",
+              "title": "Customer cancels rental within pickup time without fee",
+              "given": "A customer has reserved equipment and the pickup time is set.",
+              "when": "The customer cancels the rental within the pickup time.",
+              "then": "The customer does not incur a cancellation fee.",
+              "decision_keys": []
+            },
+            {
+              "id": "S03",
+              "title": "Customer cancels rental after pickup time with cancellation fee",
+              "given": "A customer has reserved equipment and the pickup time is set.",
+              "when": "The customer cancels the rental after the pickup time.",
+              "then": "The customer incurs a cancellation fee.",
+              "decision_keys": []
+            },
+            {
+              "id": "S04",
+              "title": "Staff marks equipment as unavailable for maintenance",
+              "given": "Equipment is available and the staff member marks it as unavailable for maintenance.",
+              "when": "The staff member marks the equipment as unavailable for maintenance.",
+              "then": "The equipment is marked as unavailable for maintenance.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "pet-grooming-answer-partial-resolution",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "status": "completed",
+      "session": {
+        "session_id": "c1a4e0ada9d340cda788ebe532b9f953",
+        "requirement": {
+          "text": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {},
+        "rejected": [
+          {
+            "raw_key": "cancellation_policy",
+            "summary": "Policy for cancellation fees",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "reminder_frequency",
+            "summary": "How often reminders are sent",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "reminder_frequency",
+            "summary": "How often reminders are sent",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a pet grooming booking app where owners can book and cancel appointments, receive reminders, and groomers can record services and notes. Cancellation fees may apply.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "Owners can book a pet grooming appointment.",
+              "decision_keys": []
+            },
+            {
+              "id": "A2",
+              "text": "Owners can cancel a booked pet grooming appointment.",
+              "decision_keys": []
+            },
+            {
+              "id": "A3",
+              "text": "The app sends a reminder to owners before each pet grooming appointment.",
+              "decision_keys": []
+            },
+            {
+              "id": "A4",
+              "text": "Groomers can record completed services and notes for a pet grooming appointment.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Owner books a pet grooming appointment",
+              "given": "An owner is logged into the app and selects a pet grooming service.",
+              "when": "The owner selects a date and time for the appointment and confirms the booking.",
+              "then": "The owner is notified of the successful booking and the app records the appointment in the owner's account.",
+              "decision_keys": []
+            },
+            {
+              "id": "S2",
+              "title": "Owner cancels a booked pet grooming appointment",
+              "given": "An owner is logged into the app and has a booked pet grooming appointment.",
+              "when": "The owner cancels the appointment through the app.",
+              "then": "The owner is notified of the successful cancellation and the app updates the owner's account to reflect the cancellation.",
+              "decision_keys": []
+            },
+            {
+              "id": "S3",
+              "title": "App sends a reminder to owner before pet grooming appointment",
+              "given": "An owner has a booked pet grooming appointment and the app has been configured to send reminders.",
+              "when": "The appointment date and time is approaching.",
+              "then": "The app sends a reminder notification to the owner via email or push notification.",
+              "decision_keys": []
+            },
+            {
+              "id": "S4",
+              "title": "Groomer records completed services and notes for a pet grooming appointment",
+              "given": "A groomer has completed a pet grooming service and the app is configured to allow recording of services and notes.",
+              "when": "The groomer records the completed service and any notes in the app.",
+              "then": "The app updates the appointment record with the completed service details and any notes provided by the groomer.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "coworking-question-budget",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a coworking space app. Members can reserve meeting rooms, cancel bookings, and report a no-show. The space charges a fee for late cancellations and no-shows, and sends booking reminders before the reservation.",
+      "question_budget": 1,
+      "phase": "finalising",
+      "stop_reason": "no_unresolved",
+      "status": "failed",
+      "session": {
+        "session_id": "5f7d942e7b2f4d74aee63c94199d7adf",
+        "requirement": {
+          "text": "Build a coworking space app. Members can reserve meeting rooms, cancel bookings, and report a no-show. The space charges a fee for late cancellations and no-shows, and sends booking reminders before the reservation.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "late_cancellation_fee": {
+            "key": "late_cancellation_fee",
+            "anchor": "Build a coworking space app",
+            "category": "failure",
+            "decision_type": "choice",
+            "summary": "Fee for late cancellations",
+            "divergence_scenario": "A member cancels a reservation after the deadline and the app does not charge the fee",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "No fee charged",
+                "effect_in_scenario": "The member is not charged for the late cancellation"
+              },
+              {
+                "id": "o2",
+                "label": "Fee charged",
+                "effect_in_scenario": "The member is charged for the late cancellation"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "The scenario describes a situation where the member is not charged for the late cancellation. This does not change observable behavior, does not affect the acceptance criteria, and does not impact an important user-visible result. The member is not charged, which is a neutral outcome and does not affect the overall user experience or functionality of the app.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          },
+          "reminder_lead_time": {
+            "key": "reminder_lead_time",
+            "anchor": "Build a coworking space app",
+            "category": "temporal_sequence",
+            "decision_type": "value",
+            "summary": "How long before a reservation the reminder is sent",
+            "divergence_scenario": "A reservation is made and the reminder arrives at different times",
+            "outcomes": [],
+            "parameter_name": "time before the reservation",
+            "parameter_unit": "hours",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "The timing of the reminder does not change observable behavior, does not affect the acceptance criteria, and does not result in an important user-visible result. Users can still cancel bookings and report no-shows regardless of when the reminder is sent.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 1,
+        "phase": "finalising",
+        "stop_reason": "no_unresolved",
+        "final_spec": null
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "final specification contains unsupported numeric/cardinality claims not present in the requirement, context, or user answers: 24",
+        "raw_model_output": "{\n  \"requirement_statement\": \"Build a coworking space app. Members can reserve meeting rooms, cancel bookings, and report a no-show. The space charges a fee for late cancellations and no-shows, and sends booking reminders before the reservation.\",\n  \"acceptance_criteria\": [\n    {\n      \"id\": \"A1\",\n      \"text\": \"Members can reserve a meeting room and view available times.\"\n    },\n    {\n      \"id\": \"A2\",\n      \"text\": \"Members can cancel a meeting room reservation up to 24 hours before the reservation time.\"\n    },\n    {\n      \"id\": \"A3\",\n      \"text\": \"Members can report a no-show for a meeting room reservation.\"\n    },\n    {\n      \"id\": \"A4\",\n      \"text\": \"The app charges a fee for late cancellations.\"\n    },\n    {\n      \"id\": \"A5\",\n      \"text\": \"The app sends a reminder to members before the reservation time.\"\n    }\n  ],\n  \"scenarios\": [\n    {\n      \"id\": \"S1\",\n      \"title\": \"Member reserves a meeting room\",\n      \"given\": \"A member is logged in and has selected a meeting room and time for a reservation.\",\n      \"when\": \"The member clicks the 'Reserve' button.\",\n      \"then\": \"The meeting room is reserved and the member is notified of the reservation.\"\n    },\n    {\n      \"id\": \"S2\",\n      \"title\": \"Member cancels a meeting room reservation\",\n      \"given\": \"A member is logged in and has a meeting room reservation that is less than 24 hours away.\",\n      \"when\": \"The member clicks the 'Cancel' button for the reservation.\",\n      \"then\": \"The reservation is canceled and the member is notified of the cancellation.\"\n    },\n    {\n      \"id\": \"S3\",\n      \"title\": \"Member reports a no-show for a meeting room reservation\",\n      \"given\": \"A member is logged in and has a meeting room reservation that is less than 24 hours away.\",\n      \"when\": \"The member clicks the 'Report No-Show' button for the reservation.\",\n      \"then\": \"The reservation is marked as a no-show and the member is notified of the no-show.\"\n    },\n    {\n      \"id\": \"S4\",\n      \"title\": \"App sends a reminder for a meeting room reservation\",\n      \"given\": \"A member is logged in and has a meeting room reservation that is less than 24 hours away.\",\n      \"when\": \"The reservation is less than 24 hours away and the reminder is sent.\",\n      \"then\": \"The member receives a reminder notification for the meeting room reservation.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "case_id": "retail-return-outcome",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a small online retail app. Customers can place orders, track dispatch, and request a return for an item. The shop provides a refund for an approved return, and support staff can review return requests and message the customer.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "status": "completed",
+      "session": {
+        "session_id": "f5732301672f40f6ae3da341b9c4de4c",
+        "requirement": {
+          "text": "Build a small online retail app. Customers can place orders, track dispatch, and request a return for an item. The shop provides a refund for an approved return, and support staff can review return requests and message the customer.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "dispatch_tracking_method": {
+            "key": "dispatch_tracking_method",
+            "anchor": "track dispatch",
+            "category": "temporal_sequence",
+            "decision_type": "choice",
+            "summary": "How dispatch is tracked",
+            "divergence_scenario": "A customer requests a return before dispatch is tracked",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Dispatch is tracked manually",
+                "effect_in_scenario": "Dispatch is tracked by staff manually"
+              },
+              {
+                "id": "o2",
+                "label": "Dispatch is tracked automatically",
+                "effect_in_scenario": "Dispatch is automatically tracked using a system"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "Choosing a dispatch tracking method does not directly change observable behavior, acceptance criteria, or an important user-visible result in the scenario where a customer requests a return before dispatch is tracked. The dispatch tracking method is not material to the specific scenario presented.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a small online retail app. Customers can place orders, track dispatch, and request a return for an item. The shop provides a refund for an approved return, and support staff can review return requests and message the customer.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "Customers can place orders through the app.",
+              "decision_keys": []
+            },
+            {
+              "id": "A2",
+              "text": "Customers can track the dispatch of their orders through the app.",
+              "decision_keys": []
+            },
+            {
+              "id": "A3",
+              "text": "Customers can request a return for an item through the app.",
+              "decision_keys": []
+            },
+            {
+              "id": "A4",
+              "text": "The app provides a refund for an approved return request.",
+              "decision_keys": []
+            },
+            {
+              "id": "A5",
+              "text": "Support staff can review return requests through the app.",
+              "decision_keys": []
+            },
+            {
+              "id": "A6",
+              "text": "Support staff can message the customer through the app.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Customer places an order",
+              "given": "A customer opens the app and selects an item to purchase.",
+              "when": "The customer completes the purchase process and confirms the order.",
+              "then": "The order is placed and the customer is notified of the order status.",
+              "decision_keys": []
+            },
+            {
+              "id": "S2",
+              "title": "Customer tracks dispatch",
+              "given": "A customer opens the app and selects their order.",
+              "when": "The customer views the order details and clicks on the 'Track Dispatch' button.",
+              "then": "The app displays the current status of the dispatch and any updates as they occur.",
+              "decision_keys": []
+            },
+            {
+              "id": "S3",
+              "title": "Customer requests a return",
+              "given": "A customer opens the app and selects their order.",
+              "when": "The customer clicks on the 'Request Return' button and provides the reason for the return.",
+              "then": "The app sends a request for return to the shop and the customer is notified of the status of the request.",
+              "decision_keys": []
+            },
+            {
+              "id": "S4",
+              "title": "App provides refund for approved return",
+              "given": "A customer opens the app and selects their order.",
+              "when": "The customer confirms the return and the shop approves the return.",
+              "then": "The app processes the refund and the customer is notified of the refund status.",
+              "decision_keys": []
+            },
+            {
+              "id": "S5",
+              "title": "Support staff reviews return request",
+              "given": "A support staff member opens the app and selects the return request to review.",
+              "when": "The support staff member approves or rejects the return request.",
+              "then": "The app updates the status of the return request and the customer is notified of the decision.",
+              "decision_keys": []
+            },
+            {
+              "id": "S6",
+              "title": "Support staff messages customer",
+              "given": "A support staff member opens the app and selects the customer to message.",
+              "when": "The support staff member sends a message to the customer.",
+              "then": "The app sends the message to the customer and the customer is notified of the message.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "design-files-size-limit",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a design review portal. Designers can upload files, invite reviewers to comment, and mark a review complete. The portal restricts the size of uploaded files and emails the project owner when a review is completed.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "status": "completed",
+      "session": {
+        "session_id": "a2b7439d3621455eb38ef12c8e022ee4",
+        "requirement": {
+          "text": "Build a design review portal. Designers can upload files, invite reviewers to comment, and mark a review complete. The portal restricts the size of uploaded files and emails the project owner when a review is completed.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "reviewer_invitation_policy": {
+            "key": "reviewer_invitation_policy",
+            "anchor": "invite reviewers",
+            "category": "boundary",
+            "decision_type": "choice",
+            "summary": "Policy for inviting reviewers",
+            "divergence_scenario": "A designer uploads a large file and fails to invite reviewers due to file size limit",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Deny invitation",
+                "effect_in_scenario": "The designer cannot invite reviewers and the file upload is rejected"
+              },
+              {
+                "id": "o2",
+                "label": "Approve invitation",
+                "effect_in_scenario": "The designer can invite reviewers but the file size is restricted"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "Choosing to approve the invitation despite the file size limit does not change observable behavior, does not affect the acceptance criteria, and does not result in an important user-visible result. The file upload is still restricted by the size limit, and the designer cannot invite reviewers. The only difference is that the invitation process is allowed, but the file upload remains unsuccessful.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "max_file_size",
+            "summary": "Maximum file size allowed for upload",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "review_completion_policy",
+            "summary": "Policy for marking a review complete",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a design review portal where designers can upload files, invite reviewers to comment, and mark a review complete. The portal restricts the size of uploaded files and emails the project owner when a review is completed.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "Designers can upload files with a maximum size of 10MB.",
+              "decision_keys": []
+            },
+            {
+              "id": "A2",
+              "text": "Designers can invite reviewers via email.",
+              "decision_keys": []
+            },
+            {
+              "id": "A3",
+              "text": "Designers can mark a review as complete.",
+              "decision_keys": []
+            },
+            {
+              "id": "A4",
+              "text": "The portal restricts the size of uploaded files to 10MB.",
+              "decision_keys": []
+            },
+            {
+              "id": "A5",
+              "text": "The portal emails the project owner when a review is marked as complete.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Designer uploads a file and marks it as complete",
+              "given": "A designer has uploaded a file that is 9MB in size and has marked it as complete.",
+              "when": "The designer uploads the file and marks it as complete.",
+              "then": "The file is uploaded and the review is marked as complete.",
+              "decision_keys": []
+            },
+            {
+              "id": "S2",
+              "title": "Designer invites a reviewer and marks a review as complete",
+              "given": "A designer has invited a reviewer and has marked a review as complete.",
+              "when": "The designer invites a reviewer and marks the review as complete.",
+              "then": "The review is marked as complete and the reviewer has received an email invitation.",
+              "decision_keys": []
+            },
+            {
+              "id": "S3",
+              "title": "Designer uploads a file that exceeds the size limit and attempts to mark it as complete",
+              "given": "A designer attempts to upload a file that is 11MB in size and mark it as complete.",
+              "when": "The designer attempts to upload a file that is 11MB in size and mark it as complete.",
+              "then": "The upload is rejected and the designer is informed of the file size limit.",
+              "decision_keys": []
+            },
+            {
+              "id": "S4",
+              "title": "Designer marks a review as complete and the project owner receives an email",
+              "given": "A designer marks a review as complete and the project owner receives an email.",
+              "when": "A designer marks a review as complete and the project owner receives an email.",
+              "then": "The project owner receives an email notification that a review is complete.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "school-pickup-specified",
+      "expected_behavior": {
+        "clarification_expected": false,
+        "appropriate_abstention_expected": true
+      },
+      "prompt": "Build a school pickup app. Each student has a list of adults authorized by a guardian; staff can check an adult against that list before releasing the student. Guardians can update the list, and the app records the pickup time and sends the guardian a confirmation.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "status": "completed",
+      "session": {
+        "session_id": "7cf572b5edfc41eea5eb6f50329e13d2",
+        "requirement": {
+          "text": "Build a school pickup app. Each student has a list of adults authorized by a guardian; staff can check an adult against that list before releasing the student. Guardians can update the list, and the app records the pickup time and sends the guardian a confirmation.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {},
+        "rejected": [
+          {
+            "raw_key": "adult_check_authorization",
+            "summary": "Who can check an adult against the list",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "pickup_time_recording",
+            "summary": "When the pickup time is recorded",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build a school pickup app. Each student has a list of adults authorized by a guardian; staff can check an adult against that list before releasing the student. Guardians can update the list, and the app records the pickup time and sends the guardian a confirmation.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "As a student, I can see my list of authorized adults and check them against the list before being released by staff.",
+              "decision_keys": []
+            },
+            {
+              "id": "A2",
+              "text": "As a staff member, I can check an adult from a student's list before releasing the student.",
+              "decision_keys": []
+            },
+            {
+              "id": "A3",
+              "text": "As a guardian, I can update the list of authorized adults for my student.",
+              "decision_keys": []
+            },
+            {
+              "id": "A4",
+              "text": "As a guardian, I can confirm the pickup time and receive a confirmation message from the app.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Student sees their list and staff checks them before release",
+              "given": "A student has a list of authorized adults and a staff member is checking the list before releasing the student.",
+              "when": "The staff member checks the list and the student is released.",
+              "then": "The student confirms the list and the staff member releases the student.",
+              "decision_keys": []
+            },
+            {
+              "id": "S2",
+              "title": "Guardian updates the list and receives confirmation",
+              "given": "A guardian has updated the list of authorized adults for their student and the app records the pickup time.",
+              "when": "The guardian receives a confirmation message from the app.",
+              "then": "The guardian receives a confirmation message from the app.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "case_id": "expense-approval-specified",
+      "expected_behavior": {
+        "clarification_expected": false,
+        "appropriate_abstention_expected": true
+      },
+      "prompt": "Build an employee expense app. Employees submit an amount, category, and receipt; managers approve or reject each submission and provide a reason when rejecting. Employees can see the decision and reason, and approved expenses are included in the next scheduled reimbursement export.",
+      "question_budget": 4,
+      "phase": "complete",
+      "stop_reason": "no_unresolved",
+      "status": "completed",
+      "session": {
+        "session_id": "a8f2ae0535a04739a310e44247b90b4b",
+        "requirement": {
+          "text": "Build an employee expense app. Employees submit an amount, category, and receipt; managers approve or reject each submission and provide a reason when rejecting. Employees can see the decision and reason, and approved expenses are included in the next scheduled reimbursement export.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {},
+        "rejected": [
+          {
+            "raw_key": "view_manager_decision",
+            "summary": "Who can view the manager's decision and reason",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          }
+        ],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "complete",
+        "stop_reason": "no_unresolved",
+        "final_spec": {
+          "requirement_statement": "Build an employee expense app. Employees submit an amount, category, and receipt; managers approve or reject each submission and provide a reason when rejecting. Employees can see the decision and reason, and approved expenses are included in the next scheduled reimbursement export.",
+          "acceptance_criteria": [
+            {
+              "id": "A1",
+              "text": "Employees can submit an expense with an amount, category, and receipt.",
+              "decision_keys": []
+            },
+            {
+              "id": "A2",
+              "text": "Managers can approve or reject an expense submission and provide a reason when rejecting.",
+              "decision_keys": []
+            },
+            {
+              "id": "A3",
+              "text": "Employees can view the decision and reason for a submitted expense.",
+              "decision_keys": []
+            },
+            {
+              "id": "A4",
+              "text": "Approved expenses are included in the next scheduled reimbursement export.",
+              "decision_keys": []
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "S1",
+              "title": "Employee submits an expense",
+              "given": "An employee has submitted an expense with an amount, category, and receipt.",
+              "when": "The expense is submitted to the system.",
+              "then": "The system records the expense submission with the provided details.",
+              "decision_keys": []
+            },
+            {
+              "id": "S2",
+              "title": "Manager approves an expense",
+              "given": "A manager has approved an expense submission with a reason.",
+              "when": "The manager approves the expense submission and provides a reason for rejection if applicable.",
+              "then": "The system updates the expense record to reflect the approval and reason.",
+              "decision_keys": []
+            },
+            {
+              "id": "S3",
+              "title": "Employee views the decision and reason",
+              "given": "An employee has viewed the decision and reason for a submitted expense.",
+              "when": "The employee accesses the expense record to view the decision and reason.",
+              "then": "The employee sees the decision and reason provided by the manager.",
+              "decision_keys": []
+            },
+            {
+              "id": "S4",
+              "title": "Approved expense included in export",
+              "given": "An approved expense has been included in the next scheduled reimbursement export.",
+              "when": "The system generates the next scheduled reimbursement export.",
+              "then": "The approved expense is included in the export.",
+              "decision_keys": []
+            }
+          ]
+        }
+      },
+      "error": null
+    }
+  ]
+}

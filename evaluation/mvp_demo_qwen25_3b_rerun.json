@@ -1,0 +1,106 @@
+{
+  "dataset_id": "single_pet_grooming_demo_qwen25_3b_rerun",
+  "model": "qwen2.5:3b",
+  "evaluation_label": "single_mvp_demo_qwen25_3b_rerun",
+  "selected_case_ids": [
+    "pet-grooming-single-demo-rerun"
+  ],
+  "started_at_utc": "2026-10-18T15:38:13.335081+00:00",
+  "runs": [
+    {
+      "case_id": "pet-grooming-single-demo-rerun",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a pet grooming appointment app. Customers can book and cancel appointments. Groomers can record the services performed and notes for each appointment. The system may charge a cancellation fee. Send appointment reminders before each appointment.",
+      "question_budget": 4,
+      "phase": "finalising",
+      "stop_reason": "no_unresolved",
+      "status": "failed",
+      "session": {
+        "session_id": "757b7ac103f7419ca0230a3b2d865241",
+        "requirement": {
+          "text": "Build a pet grooming appointment app. Customers can book and cancel appointments. Groomers can record the services performed and notes for each appointment. The system may charge a cancellation fee. Send appointment reminders before each appointment.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "appointment_reminder_lead_time": {
+            "key": "appointment_reminder_lead_time",
+            "anchor": "Send appointment reminders before each appointment",
+            "category": "temporal_sequence",
+            "decision_type": "value",
+            "summary": "How long before the event to send the reminder",
+            "divergence_scenario": "The reminder is sent at different times before the event",
+            "outcomes": [],
+            "parameter_name": "reminder lead time",
+            "parameter_unit": "hours",
+            "evidence": {
+              "quote": "2 hours before each appointment.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "medium",
+            "impact_reason": "The unresolved value changes when the user receives the reminder before the event.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "2 hours before each appointment."
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "appointment_notes_and_services_recorded_by",
+            "summary": "Who can record the services performed and notes for each appointment",
+            "reasons": [
+              "role(s) not present in the requirement or context: staff"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "appointment_notes_and_services_recorded_by",
+            "summary": "Who can record the services performed and notes for each appointment",
+            "reasons": [
+              "value parameter appears to be already specified by a quantity in the requirement or context",
+              "VALUE candidate describes a permission or role, not a quantitative parameter"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "appointment_reminder_lead_time",
+              "text": "What is the range of hours before the event that the reminder should be sent?",
+              "answer_mode": "value_input",
+              "options": [],
+              "allow_custom": true
+            },
+            "answer_kind": "value",
+            "selected_option_id": null,
+            "raw_answer": "2 hours before each appointment.",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "finalising",
+        "stop_reason": "no_unresolved",
+        "final_spec": null
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "verification scenario S2 Given clause starts after a completed event",
+        "raw_model_output": "{\n  \"requirement_statement\": \"Build a pet grooming appointment app. Customers can book and cancel appointments. Groomers can record the services performed and notes for each appointment. The system may charge a cancellation fee. Send appointment reminders before each appointment with a lead time of 2 hours.\",\n  \"acceptance_criteria\": [\n    {\n      \"id\": \"A1\",\n      \"text\": \"Customers can book and cancel appointments.\"\n    },\n    {\n      \"id\": \"A2\",\n      \"text\": \"Groomers can record the services performed and notes for each appointment.\"\n    },\n    {\n      \"id\": \"A3\",\n      \"text\": \"The system may charge a cancellation fee.\"\n    },\n    {\n      \"id\": \"A4\",\n      \"text\": \"Send appointment reminders before each appointment with a lead time of 2 hours.\"\n    }\n  ],\n  \"scenarios\": [\n    {\n      \"id\": \"S1\",\n      \"title\": \"Customer books an appointment\",\n      \"given\": \"A customer has booked an appointment.\",\n      \"when\": \"The system sends a reminder 2 hours before the appointment.\",\n      \"then\": \"The customer receives a reminder 2 hours before their appointment.\"\n    },\n    {\n      \"id\": \"S2\",\n      \"title\": \"Customer cancels an appointment\",\n      \"given\": \"A customer has cancelled an appointment.\",\n      \"when\": \"The system sends a reminder 2 hours before the appointment.\",\n      \"then\": \"The customer receives a reminder 2 hours before their appointment.\"\n    },\n    {\n      \"id\": \"S3\",\n      \"title\": \"Groomer records services and notes\",\n      \"given\": \"A groomer has recorded services and notes for an appointment.\",\n      \"when\": \"The system sends a reminder 2 hours before the appointment.\",\n      \"then\": \"The system sends a reminder 2 hours before the appointment.\"\n    },\n    {\n      \"id\": \"S4\",\n      \"title\": \"System charges a cancellation fee\",\n      \"given\": \"A customer has cancelled an appointment and the system charges a cancellation fee.\",\n      \"when\": \"The system sends a reminder 2 hours before the appointment.\",\n      \"then\": \"The system sends a reminder 2 hours before the appointment.\"\n    }\n  ]\n}"
+      }
+    }
+  ]
+}

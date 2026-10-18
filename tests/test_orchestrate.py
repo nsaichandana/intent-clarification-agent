@@ -79,6 +79,46 @@ def test_orchestration_finalises_when_analysis_finds_no_candidates():
     assert len(llm.calls) == 1
 
 
+def test_explicit_permanent_deletion_rejections_leave_workflow_without_question():
+    confirmation = CandidateProposal(
+        anchor="permanently delete their posts",
+        key="post_deletion_confirmation",
+        category=Category.STATE,
+        decision_type=DecisionType.CHOICE,
+        layer=Layer.BEHAVIOUR,
+        summary="Confirmation before deletion",
+        divergence_scenario="A user deletes a post",
+        outcomes=[
+            OutcomeProposal(label="Confirm", effect_in_scenario="The user confirms deletion"),
+            OutcomeProposal(label="Immediate", effect_in_scenario="The post is deleted immediately"),
+        ],
+    )
+    trigger = CandidateProposal(
+        anchor="permanently delete their posts",
+        key="post_deletion_triggers",
+        category=Category.FAILURE,
+        decision_type=DecisionType.VALUE,
+        layer=Layer.BEHAVIOUR,
+        summary="How many attempts trigger permanent deletion",
+        divergence_scenario="A user attempts deletion repeatedly",
+        parameter_name="deletion attempts",
+        parameter_unit="attempts",
+    )
+    llm = FakeLLM([AnalysisProposal.from_candidates([confirmation, trigger])])
+
+    updated, report = run_orchestration(
+        llm, create_session("Users can permanently delete their posts.")
+    )
+
+    assert updated.decisions == {}
+    assert updated.phase is Phase.FINALISING
+    assert updated.stop_reason is StopReason.NO_UNRESOLVED
+    assert updated.pending_question is None
+    assert report.question_key is None
+    assert len(updated.rejected) == 2
+    assert len(llm.calls) == 1
+
+
 def test_orchestration_audits_candidate_and_selects_question():
     llm = FakeLLM([
         AnalysisProposal.from_candidates([choice_candidate()]),

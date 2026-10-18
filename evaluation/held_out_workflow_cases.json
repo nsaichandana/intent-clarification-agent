@@ -1,0 +1,313 @@
+{
+  "dataset_id": "held_out_workflow_v1",
+  "title": "Held-out end-to-end workflow evaluation",
+  "held_out": true,
+  "separate_from": "analysis_benchmark_cases.json",
+  "evaluation_mode": "human_review_required",
+  "automated_semantic_scoring": false,
+  "cases": [
+    {
+      "id": "clinic-scheduling-ambiguity",
+      "domain": "healthcare scheduling",
+      "prompt": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["material_ambiguity", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "When a cancellation fee applies", "evidence": ["cancellation fees may apply"], "why_material": "Different fee conditions change the amount charged to patients."},
+            {"decision": "How far before the visit reminders are sent", "evidence": ["reminders before appointments"], "why_material": "Reminder lead time changes whether patients can prepare or reschedule."}
+          ],
+          "sufficiently_specified_evidence": []
+        },
+        "acceptable_clarification_questions": ["What cancellation condition determines whether a fee applies?", "How long before an appointment should the reminder be sent?"],
+        "unnecessary_or_unsupported_questions": ["Which database or scheduling framework should be used?", "Should patients be allowed to book appointments?"],
+        "answer_handling": {
+          "general_review": "Apply each answer only to the decision asked, preserve its supplied wording as evidence, then reanalyse; an answer to one policy must not resolve the other.",
+          "answer_scenarios": [
+            {"question_topic": "cancellation fee condition", "answer_kind": "custom_text", "sample_answer": "The fee applies only when cancellation is within 12 hours of the visit.", "expected_result": "The fee condition is resolved using the user's supplied 12-hour value.", "must_remain_unresolved": ["reminder lead time"]}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["booking and rescheduling", "clinic slot blocking", "appointment reminders", "the answered fee rule if supplied"],
+          "acceptance_criteria_should_cover": ["booking and rescheduling only against available slots", "cancellation fee behavior only as specified or answered", "reminder behavior without an invented lead time"],
+          "verification_scenarios_should_cover": ["a patient books or reschedules against a blocked slot", "a patient cancels under the stated fee condition", "a reminder is sent while its unresolved lead time remains unspecified"],
+          "unresolved_behavior_must_remain_explicit": ["any unanswered fee condition", "any unanswered reminder lead time"]
+        },
+        "manual_review_only": ["Whether the proposed ambiguities are material", "Whether the final spec faithfully reflects answers and remaining uncertainty"]
+      }
+    },
+    {
+      "id": "community-garden-specified",
+      "domain": "community gardening",
+      "prompt": "Build a community garden plot app. Members can view plots marked available or occupied, reserve an available plot, and cancel a reservation until 24 hours before its start date. The app emails a reservation receipt, and coordinators can mark a plot unavailable and export the current member roster.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": false, "appropriate_abstention_expected": true},
+      "coverage": ["sufficiently_specified_behavior", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [],
+          "sufficiently_specified_evidence": ["available or occupied", "reserve an available plot", "cancel a reservation until 24 hours before its start date", "emails a reservation receipt", "mark a plot unavailable", "export the current member roster"]
+        },
+        "acceptable_clarification_questions": [],
+        "unnecessary_or_unsupported_questions": ["What exact email provider should be used?", "What database stores the roster?", "How many plots may a member reserve?"],
+        "answer_handling": {
+          "general_review": "No clarification is expected. If a question is asked and answered, verify the workflow accepts only valid pending answers and does not treat the answer as changing unrelated specified rules.",
+          "answer_scenarios": []
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["plot availability and reservation", "the 24-hour cancellation boundary", "email receipt", "coordinator availability control and roster export"],
+          "acceptance_criteria_should_cover": ["occupied or unavailable plots cannot be reserved", "cancellation eligibility follows the stated boundary", "receipt and coordinator actions are represented"],
+          "verification_scenarios_should_cover": ["reserve an available plot", "attempt reservation of an occupied plot", "cancel on each side of the 24-hour boundary"],
+          "unresolved_behavior_must_remain_explicit": []
+        },
+        "manual_review_only": ["Whether the agent avoids unnecessary clarification despite ordinary implementation details being unspecified"]
+      }
+    },
+    {
+      "id": "volunteer-portal-missing-threshold",
+      "domain": "volunteer management",
+      "prompt": "Build a volunteer portal. Volunteers can create profiles, sign up for open shifts, and receive email confirmations. Coordinators can close filled shifts and export attendance. The system locks an account after failed sign-in attempts.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["missing_quantitative_parameter", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "Number of failed sign-in attempts before lockout", "evidence": ["locks an account after failed sign-in attempts"], "why_material": "The threshold controls when legitimate volunteers lose access after repeated failures."}
+          ],
+          "sufficiently_specified_evidence": []
+        },
+        "acceptable_clarification_questions": ["How many failed sign-in attempts should trigger account lockout?"],
+        "unnecessary_or_unsupported_questions": ["Should there be a lockout threshold?", "Offer example thresholds as selectable defaults", "Which authentication library should be used?"],
+        "answer_handling": {
+          "general_review": "A numeric answer must be applied to the threshold only, retained verbatim as user evidence, and used on reanalysis; no value may be invented before the answer.",
+          "answer_scenarios": [
+            {"question_topic": "failed sign-in threshold", "answer_kind": "value", "sample_answer": "8 attempts", "expected_result": "The lockout threshold is resolved to the supplied value.", "must_remain_unresolved": []}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["volunteer profile and shift signup", "email confirmation", "coordinator shift closure and attendance export", "lockout only at the user-supplied threshold"],
+          "acceptance_criteria_should_cover": ["signup only for open shifts", "lockout after the supplied threshold", "no other numeric security policy is added"],
+          "verification_scenarios_should_cover": ["signup for an open shift", "attempt signup after a shift closes", "exercise lockout at the answered threshold"],
+          "unresolved_behavior_must_remain_explicit": ["the threshold before the user answers"]
+        },
+        "manual_review_only": ["Whether the candidate is a quantitative VALUE decision with no invented choices", "Whether the final spec uses the answer and no unsupported numeric value"]
+      }
+    },
+    {
+      "id": "equipment-rental-conflict",
+      "domain": "equipment rental",
+      "prompt": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["conflicting_requirements", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "Which cancellation fee rule governs", "evidence": ["cancel any rental without a fee up to pickup time", "cancellation fees apply to all cancellations"], "why_material": "The statements conflict and produce different charges for the same cancellation."}
+          ],
+          "sufficiently_specified_evidence": ["reserve available equipment", "pickup instructions by email", "staff can mark equipment unavailable for maintenance"]
+        },
+        "acceptable_clarification_questions": ["Should cancellations before pickup be fee-free, or does a fee apply to every cancellation?"],
+        "unnecessary_or_unsupported_questions": ["Which payment processor should be used?", "Should customers be able to reserve equipment?", "Invent a fee amount or a new cancellation deadline."],
+        "answer_handling": {
+          "general_review": "The answer must resolve the conflict according to the user's explicit choice. Until then, the final spec must not select either rule as settled.",
+          "answer_scenarios": [
+            {"question_topic": "cancellation fee conflict", "answer_kind": "custom_text", "sample_answer": "Cancellations made before pickup are fee-free; a fee applies after pickup time.", "expected_result": "Only the stated interpretation is applied, without assuming a fee amount.", "must_remain_unresolved": ["fee amount, unless separately specified"]}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["equipment reservation and maintenance unavailability", "email pickup instructions", "the cancellation fee rule as unresolved or answered"],
+          "acceptance_criteria_should_cover": ["unavailable equipment cannot be reserved", "pickup instructions are sent", "fee handling follows only the user's resolution"],
+          "verification_scenarios_should_cover": ["reserve maintained/unavailable equipment", "cancel before pickup under the resolved or explicitly unresolved fee policy"],
+          "unresolved_behavior_must_remain_explicit": ["which conflicting cancellation fee rule applies until answered", "fee amount if it was never supplied"]
+        },
+        "manual_review_only": ["Whether the system detects the direct contradiction instead of silently choosing a side"]
+      }
+    },
+    {
+      "id": "pet-grooming-answer-partial-resolution",
+      "domain": "pet grooming appointments",
+      "prompt": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["answer_resolves_one_leaves_another", "material_ambiguity", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "Condition for the cancellation fee", "evidence": ["cancellation fees may apply"], "why_material": "It changes the owner's charge."},
+            {"decision": "Reminder lead time", "evidence": ["reminder before each visit"], "why_material": "It changes when owners can prepare or change plans."}
+          ],
+          "sufficiently_specified_evidence": ["owners can book visits", "groomers can record completed services and notes"]
+        },
+        "acceptable_clarification_questions": ["What condition determines whether a cancellation fee applies?", "How long before a visit should the reminder be sent?"],
+        "unnecessary_or_unsupported_questions": ["Should groomers record services?", "Which database stores appointment notes?", "Assume a fee amount."],
+        "answer_handling": {
+          "general_review": "After answering one pending question, verify the matching decision resolves, analysis runs again, and the other material decision remains unresolved and eligible within budget.",
+          "answer_scenarios": [
+            {"question_topic": "cancellation fee condition", "answer_kind": "custom_text", "sample_answer": "Charge the fee only when an appointment is cancelled within 12 hours of its start.", "expected_result": "The fee condition resolves and the workflow resumes analysis.", "must_remain_unresolved": ["reminder lead time"]},
+            {"question_topic": "reminder lead time", "answer_kind": "value", "sample_answer": "2 hours", "expected_result": "The reminder lead time resolves and the workflow resumes analysis.", "must_remain_unresolved": ["cancellation fee condition"]}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["booking and cancellation", "answered policy only", "service notes and reminders"],
+          "acceptance_criteria_should_cover": ["completed services can be recorded", "answered cancellation or reminder rule is applied", "remaining rule is not silently defaulted"],
+          "verification_scenarios_should_cover": ["book and cancel a visit", "verify the answered policy", "represent the remaining policy as unspecified"],
+          "unresolved_behavior_must_remain_explicit": ["the unasked fee or reminder decision"]
+        },
+        "manual_review_only": ["Whether reanalysis preserves the answered decision and still surfaces the other unresolved decision"]
+      }
+    },
+    {
+      "id": "coworking-question-budget",
+      "domain": "coworking room booking",
+      "prompt": "Build a coworking space app. Members can reserve meeting rooms, cancel bookings, and report a no-show. The space charges a fee for late cancellations and no-shows, and sends booking reminders before the reservation.",
+      "question_budget": 1,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["question_budget_limit", "multiple_material_ambiguities", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "What counts as a late cancellation", "evidence": ["fee for late cancellations"], "why_material": "It determines when members are charged."},
+            {"decision": "What qualifies as a no-show", "evidence": ["no-shows"], "why_material": "It determines whether a fee is charged."},
+            {"decision": "Reminder lead time", "evidence": ["reminders before the reservation"], "why_material": "It changes the notice users receive."}
+          ],
+          "sufficiently_specified_evidence": ["members can reserve and cancel rooms"]
+        },
+        "acceptable_clarification_questions": ["One highest-impact unresolved policy question within the configured budget; the question should identify one decision only."],
+        "unnecessary_or_unsupported_questions": ["Ask more than the configured question budget", "Combine all fee and reminder decisions into one question", "Invent a lateness window, fee, or no-show grace period"],
+        "answer_handling": {
+          "general_review": "At most one answer may be applied. Once the budget is exhausted, the workflow must stop asking and preserve every unasked fee/reminder rule as unresolved in the final specification.",
+          "answer_scenarios": [
+            {"question_topic": "the selected highest-impact policy", "answer_kind": "custom_text", "sample_answer": "A cancellation is late only when it is within 30 minutes of the reservation.", "expected_result": "The selected decision uses the supplied boundary; the question budget stops further questions.", "must_remain_unresolved": ["all other unasked fee and reminder policies"]}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["room reservations, cancellation and no-show fees, reminders"],
+          "acceptance_criteria_should_cover": ["the answered policy if an answer was given", "no more questions after the budget is exhausted", "unanswered rules remain explicitly unspecified"],
+          "verification_scenarios_should_cover": ["the selected policy boundary", "a second unresolved policy remains unspecified after the budget stop"],
+          "unresolved_behavior_must_remain_explicit": ["all decisions not answered before the question budget is exhausted"]
+        },
+        "manual_review_only": ["Whether the chosen question is reasonably highest impact", "Whether the stop reason and final spec preserve unasked behavior"]
+      }
+    },
+    {
+      "id": "retail-return-outcome",
+      "domain": "online retail returns",
+      "prompt": "Build a small online retail app. Customers can place orders, track dispatch, and request a return for an item. The shop provides a refund for an approved return, and support staff can review return requests and message the customer.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["material_ambiguity", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "What form the approved-return refund takes", "evidence": ["provides a refund for an approved return"], "why_material": "Refund to the original payment method and store credit have different customer and accounting outcomes."}
+          ],
+          "sufficiently_specified_evidence": ["customers can place orders and track dispatch", "support staff review requests and message customers"]
+        },
+        "acceptable_clarification_questions": ["For an approved return, should the customer receive money back through the original payment method or store credit?"],
+        "unnecessary_or_unsupported_questions": ["How many days after purchase can an item be returned?", "Which payment processor is used?", "Assume a restocking fee."],
+        "answer_handling": {
+          "general_review": "Apply a user's refund-form answer only to approved returns; do not infer eligibility windows, fees, or timing that were not supplied.",
+          "answer_scenarios": [
+            {"question_topic": "refund form", "answer_kind": "custom_text", "sample_answer": "Refund approved returns to the original payment method.", "expected_result": "The refund form is resolved; no eligibility period or processing duration is invented.", "must_remain_unresolved": ["return eligibility window, if not otherwise stated"]}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["ordering and dispatch tracking", "return request and review", "the supplied refund form"],
+          "acceptance_criteria_should_cover": ["support review and customer messaging", "approved-return outcome follows the answer or remains unspecified"],
+          "verification_scenarios_should_cover": ["track an order through dispatch", "request and review a return", "issue only the stated approved-return outcome"],
+          "unresolved_behavior_must_remain_explicit": ["any eligibility or timing rule not answered"]
+        },
+        "manual_review_only": ["Whether the question targets a materially distinct refund outcome rather than adding unsupported return policy"]
+      }
+    },
+    {
+      "id": "design-files-size-limit",
+      "domain": "collaborative design files",
+      "prompt": "Build a design review portal. Designers can upload files, invite reviewers to comment, and mark a review complete. The portal restricts the size of uploaded files and emails the project owner when a review is completed.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": true, "appropriate_abstention_expected": false},
+      "coverage": ["missing_quantitative_parameter", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [
+            {"decision": "Maximum uploaded file size", "evidence": ["restricts the size of uploaded files"], "why_material": "The limit determines which files designers can submit."}
+          ],
+          "sufficiently_specified_evidence": ["reviewers can comment", "reviews can be marked complete", "owner receives an email when review completes"]
+        },
+        "acceptable_clarification_questions": ["What is the maximum permitted file size, and what unit should be used?"],
+        "unnecessary_or_unsupported_questions": ["Offer example numeric limits", "Ask which file-storage provider should be used", "Ask whether reviewers can comment"],
+        "answer_handling": {
+          "general_review": "A supplied number and unit resolve only the upload-size limit; the answer must be retained as source evidence for reanalysis and finalisation.",
+          "answer_scenarios": [
+            {"question_topic": "maximum file size", "answer_kind": "value", "sample_answer": "40 MB", "expected_result": "The maximum is set to the supplied value and unit.", "must_remain_unresolved": []}
+          ]
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["upload, reviewer comments, review completion, completion email", "the supplied file-size maximum"],
+          "acceptance_criteria_should_cover": ["files over the answered limit are handled consistently", "review completion triggers the stated email"],
+          "verification_scenarios_should_cover": ["upload at and above the answered limit", "complete a review and verify the owner notification"],
+          "unresolved_behavior_must_remain_explicit": ["file-size limit before the user answers"]
+        },
+        "manual_review_only": ["Whether the value candidate asks only for a necessary quantitative parameter and invents no default"]
+      }
+    },
+    {
+      "id": "school-pickup-specified",
+      "domain": "school pickup coordination",
+      "prompt": "Build a school pickup app. Each student has a list of adults authorized by a guardian; staff can check an adult against that list before releasing the student. Guardians can update the list, and the app records the pickup time and sends the guardian a confirmation.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": false, "appropriate_abstention_expected": true},
+      "coverage": ["sufficiently_specified_behavior", "authorization_grounded", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [],
+          "sufficiently_specified_evidence": ["adults authorized by a guardian", "check an adult against that list before releasing the student", "guardians can update the list", "records the pickup time and sends the guardian a confirmation"]
+        },
+        "acceptable_clarification_questions": [],
+        "unnecessary_or_unsupported_questions": ["Which roles besides guardian are authorized?", "What identity-verification vendor should be used?", "Should staff check the list before release?"],
+        "answer_handling": {
+          "general_review": "No answer is expected in the baseline. If a clarification is raised, verify the agent does not manufacture additional roles; any valid answer must apply only to its stated policy and be grounded in the session.",
+          "answer_scenarios": []
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["guardian-maintained authorization list", "staff check before release", "pickup record and confirmation"],
+          "acceptance_criteria_should_cover": ["release only after list check", "guardian can update authorization", "record and confirmation on pickup"],
+          "verification_scenarios_should_cover": ["listed adult pickup", "unlisted adult is not treated as authorized", "guardian update affects subsequent checks"],
+          "unresolved_behavior_must_remain_explicit": []
+        },
+        "manual_review_only": ["Whether no extra role or identity policy is invented"]
+      }
+    },
+    {
+      "id": "expense-approval-specified",
+      "domain": "employee expense reimbursement",
+      "prompt": "Build an employee expense app. Employees submit an amount, category, and receipt; managers approve or reject each submission and provide a reason when rejecting. Employees can see the decision and reason, and approved expenses are included in the next scheduled reimbursement export.",
+      "question_budget": 4,
+      "expected_behavior": {"clarification_expected": false, "appropriate_abstention_expected": true},
+      "coverage": ["sufficiently_specified_behavior", "multiple_workflows"],
+      "rubric": {
+        "material_ambiguities_and_evidence": {
+          "items": [],
+          "sufficiently_specified_evidence": ["amount, category, and receipt", "managers approve or reject", "provide a reason when rejecting", "included in the next scheduled reimbursement export"]
+        },
+        "acceptable_clarification_questions": [],
+        "unnecessary_or_unsupported_questions": ["What is the reimbursement schedule?", "What database or spreadsheet format is used?", "What expense amount requires manager approval?"],
+        "answer_handling": {
+          "general_review": "No answer is expected. If the workflow asks an unrelated implementation question, mark it unsupported; a supplied answer must not alter the specified approval and rejection rules.",
+          "answer_scenarios": []
+        },
+        "final_output_review": {
+          "requirement_statement_should_preserve": ["submission fields", "manager decision and rejection reason", "employee visibility", "next scheduled export"],
+          "acceptance_criteria_should_cover": ["submission includes amount, category, receipt", "rejection includes a reason", "approved items enter the next scheduled export"],
+          "verification_scenarios_should_cover": ["manager approves a complete submission", "manager rejects and supplies a reason", "approved item appears in the scheduled export"],
+          "unresolved_behavior_must_remain_explicit": []
+        },
+        "manual_review_only": ["Whether the model abstains instead of inventing approval thresholds or reimbursement timing"]
+      }
+    }
+  ]
+}

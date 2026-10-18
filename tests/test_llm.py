@@ -170,7 +170,7 @@ def test_ollama_request_shape():
         {"role": "user", "content": "USER TEXT"},
     ]  # exactly two messages: no history
     assert call["format"] == Ping.model_json_schema()
-    assert call["options"] == {"temperature": 0.0, "num_ctx": 2048}
+    assert call["options"] == {"temperature": 0.0, "num_ctx": 2048, "seed": 0}
 
 
 def test_ollama_each_call_is_independent():

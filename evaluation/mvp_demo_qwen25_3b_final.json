@@ -1,0 +1,188 @@
+{
+  "dataset_id": "mvp_demo_pet_grooming_single_v1",
+  "model": "qwen2.5:3b",
+  "evaluation_label": "mvp_pet_grooming_demo",
+  "selected_case_ids": [
+    "pet-grooming-final-demo"
+  ],
+  "started_at_utc": "2026-10-18T16:16:36.637344+00:00",
+  "runs": [
+    {
+      "case_id": "pet-grooming-final-demo",
+      "expected_behavior": {
+        "appropriate_abstention_expected": false,
+        "clarification_expected": true
+      },
+      "prompt": "Build a pet grooming appointment app. Customers can book and cancel appointments. Groomers can record the services performed and notes for each appointment. The system may charge a cancellation fee. Send appointment reminders before each appointment.",
+      "question_budget": 4,
+      "phase": "finalising",
+      "stop_reason": "no_unresolved",
+      "status": "failed",
+      "session": {
+        "session_id": "0ad697ce64bf4492b8c4aa5b35a1d3b7",
+        "requirement": {
+          "text": "Build a pet grooming appointment app. Customers can book and cancel appointments. Groomers can record the services performed and notes for each appointment. The system may charge a cancellation fee. Send appointment reminders before each appointment.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "appointment_reminder_lead_time": {
+            "key": "appointment_reminder_lead_time",
+            "anchor": "Send appointment reminders before each appointment",
+            "category": "temporal_sequence",
+            "decision_type": "value",
+            "summary": "How long before the event to send the reminder",
+            "divergence_scenario": "The reminder is sent at different times before the event",
+            "outcomes": [],
+            "parameter_name": "reminder lead time",
+            "parameter_unit": "hours",
+            "evidence": {
+              "quote": "2 hours before each appointment.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "medium",
+            "impact_reason": "The unresolved value changes when the user receives the reminder before the event.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "2 hours before each appointment."
+          },
+          "cancellation_fee_condition": {
+            "key": "cancellation_fee_condition",
+            "anchor": "The system may charge a cancellation fee",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "When a cancellation fee applies",
+            "divergence_scenario": "A customer cancels and the fee policy determines whether a charge is made",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee applies",
+                "effect_in_scenario": "The customer is charged a cancellation fee"
+              },
+              {
+                "id": "o2",
+                "label": "No fee applies",
+                "effect_in_scenario": "The customer is not charged a cancellation fee"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "No fee applies",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "Choosing whether to apply a cancellation fee changes the observable behavior of the system by either charging the customer or not, which directly affects the financial outcome for the customer and the revenue for the service provider.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": "o2",
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "cancellation_fee_condition",
+            "summary": "When a cancellation fee applies",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_condition'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "appointment_reminder_lead_time",
+            "summary": "How long before a class the reminder is sent",
+            "reasons": [
+              "duplicate of existing decision 'appointment_reminder_lead_time'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "appointment_reminder_lead_time",
+            "summary": "How long before each appointment to send the reminder",
+            "reasons": [
+              "duplicate of existing decision 'appointment_reminder_lead_time'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+              "number(s) not present in the requirement or context: 1, 30"
+            ],
+            "analysis_pass": 2
+          },
+          {
+            "raw_key": "cancellation_fee_condition",
+            "summary": "When a cancellation fee applies",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_condition'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 2
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "cancellation_fee_condition",
+              "text": "When a cancellation fee applies, what happens to the customer in the pet grooming appointment app?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Fee applies"
+                },
+                {
+                  "id": "o2",
+                  "label": "No fee applies"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "option",
+            "selected_option_id": "o2",
+            "raw_answer": "No fee applies",
+            "interpreted_statement": null
+          },
+          {
+            "index": 2,
+            "question": {
+              "decision_key": "appointment_reminder_lead_time",
+              "text": "What is the range of hours before the event that the reminder should be sent?",
+              "answer_mode": "value_input",
+              "options": [],
+              "allow_custom": true
+            },
+            "answer_kind": "value",
+            "selected_option_id": null,
+            "raw_answer": "2 hours before each appointment.",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "finalising",
+        "stop_reason": "no_unresolved",
+        "final_spec": null
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "acceptance criteria omit explicitly requested behavior: charge, record",
+        "raw_model_output": "{\n  \"requirement_statement\": \"Build a pet grooming appointment app. Customers can book and cancel appointments. Groomers can record the services performed and notes for each appointment. The system may charge a cancellation fee. Send appointment reminders before each appointment.\",\n  \"acceptance_criteria\": [\n    {\n      \"id\": \"A1\",\n      \"text\": \"Customers can book and cancel appointments without any cancellation fee.\"\n    },\n    {\n      \"id\": \"A2\",\n      \"text\": \"The system sends appointment reminders 2 hours before each appointment.\"\n    }\n  ],\n  \"scenarios\": [\n    {\n      \"id\": \"S1\",\n      \"title\": \"Customer Cancels Appointment Without Fee\",\n      \"given\": \"A customer has booked an appointment and attempts to cancel it.\",\n      \"when\": \"The customer cancels the appointment.\",\n      \"then\": \"The customer is not charged a cancellation fee.\"\n    },\n    {\n      \"id\": \"S2\",\n      \"title\": \"Appointment Reminder Sent 2 Hours Before\",\n      \"given\": \"An appointment is scheduled 2 hours from now.\",\n      \"when\": \"The system sends the appointment reminder 2 hours before the appointment.\",\n      \"then\": \"The reminder is sent to the customer 2 hours before the appointment.\"\n    }\n  ]\n}"
+      }
+    }
+  ]
+}

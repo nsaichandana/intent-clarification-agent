@@ -3,6 +3,7 @@ import pytest
 
 from app.llm.fake import FakeLLM
 from app.schemas import (
+    AnswerKind,
     AnswerMode,
     Category,
     Decision,
@@ -12,12 +13,17 @@ from app.schemas import (
     ImpactLevel,
     Outcome,
     Phase,
+    Question,
     create_session,
 )
 from app.stages.select_question import (
     QuestionTextProposal,
     run_question_selection,
 )
+from app.stages.apply_answer import apply_answer
+
+
+LOCKOUT_REQUIREMENT = "The system should lock an account after failed login attempts."
 
 
 def unresolved_choice(
@@ -70,6 +76,22 @@ def unresolved_value(
         impact_level=impact,
         impact_reason="The threshold changes when the account is locked.",
     )
+
+
+def unresolved_lockout_decisions():
+    threshold = unresolved_value(
+        "failed_login_attempts_threshold", ImpactLevel.LOW
+    ).with_changes(
+        summary="How many failed login attempts trigger the account lock",
+        parameter_name="number of failed login attempts before lock",
+    )
+    duration = unresolved_value("account_lock_duration", ImpactLevel.HIGH).with_changes(
+        anchor="lock an account",
+        summary="How long an account remains locked",
+        parameter_name="account lock duration",
+        parameter_unit="minutes",
+    )
+    return threshold, duration
 
 
 def test_selects_highest_impact_unresolved_decision():
@@ -143,3 +165,80 @@ def test_selection_fails_when_no_unresolved_decisions_exist():
         run_question_selection(llm, session)
 
     assert len(llm.calls) == 0
+
+def test_equal_impact_selection_is_independent_of_insertion_order():
+    session = create_session("Users can delete their posts.")
+
+    first = unresolved_choice("z_decision", ImpactLevel.MEDIUM)
+    second = unresolved_choice("a_decision", ImpactLevel.MEDIUM)
+
+    llm_first = FakeLLM([
+        QuestionTextProposal(text="Question about the selected decision?")
+    ])
+    session_first = session.with_changes(
+        decisions={
+            first.key: first,
+            second.key: second,
+        }
+    )
+    _, question_first = run_question_selection(llm_first, session_first)
+
+    llm_second = FakeLLM([
+        QuestionTextProposal(text="Question about the selected decision?")
+    ])
+    session_second = session.with_changes(
+        decisions={
+            second.key: second,
+            first.key: first,
+        }
+    )
+    _, question_second = run_question_selection(llm_second, session_second)
+
+    assert question_first.decision_key == question_second.decision_key
+
+
+def test_failed_login_trigger_threshold_precedes_lock_duration():
+    threshold, duration = unresolved_lockout_decisions()
+    session = create_session(LOCKOUT_REQUIREMENT).with_changes(
+        decisions={duration.key: duration, threshold.key: threshold}
+    )
+    llm = FakeLLM([
+        QuestionTextProposal(
+            text="How many failed login attempts should trigger the account lock?"
+        )
+    ])
+
+    _, question = run_question_selection(llm, session)
+
+    assert question.decision_key == threshold.key
+    assert question.answer_mode is AnswerMode.VALUE_INPUT
+    assert "minutes" not in llm.calls[0].user
+
+
+def test_lock_duration_is_selected_after_threshold_is_answered():
+    threshold, duration = unresolved_lockout_decisions()
+    session = create_session(LOCKOUT_REQUIREMENT).with_changes(
+        decisions={threshold.key: threshold, duration.key: duration},
+        pending_question=Question(
+            decision_key=threshold.key,
+            text="How many failed login attempts should trigger the account lock?",
+            answer_mode=AnswerMode.VALUE_INPUT,
+            options=(),
+        ),
+        phase=Phase.AWAITING_ANSWER,
+    )
+    answered = apply_answer(
+        session,
+        answer_kind=AnswerKind.VALUE,
+        raw_answer="5 failed login attempts",
+    )
+    llm = FakeLLM([
+        QuestionTextProposal(text="How long should the account remain locked?")
+    ])
+
+    _, question = run_question_selection(llm, answered)
+
+    assert answered.decisions[threshold.key].resolved_value == "5 failed login attempts"
+    assert question.decision_key == duration.key
+    assert question.answer_mode is AnswerMode.VALUE_INPUT
+    assert "5 failed login attempts" not in llm.calls[0].user

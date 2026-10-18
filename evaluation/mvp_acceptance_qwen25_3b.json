@@ -1,0 +1,510 @@
+{
+  "dataset_id": "held_out_workflow_v1",
+  "model": "qwen2.5:3b",
+  "evaluation_label": "mvp_acceptance_qwen2_5_3b",
+  "selected_case_ids": [
+    "clinic-scheduling-ambiguity",
+    "equipment-rental-conflict",
+    "pet-grooming-answer-partial-resolution",
+    "coworking-question-budget",
+    "design-files-size-limit",
+    "school-pickup-specified"
+  ],
+  "started_at_utc": "2026-10-18T14:25:39.298596+00:00",
+  "runs": [
+    {
+      "case_id": "clinic-scheduling-ambiguity",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+      "question_budget": 4,
+      "phase": "finalising",
+      "stop_reason": "no_unresolved",
+      "status": "failed",
+      "session": {
+        "session_id": "07889c1561e746cbac5c8e2d3fb4d580",
+        "requirement": {
+          "text": "Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "cancellation_fee_condition": {
+            "key": "cancellation_fee_condition",
+            "anchor": "cancellation fees may apply",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "When a cancellation fee applies",
+            "divergence_scenario": "A customer cancels and the fee policy determines whether a charge is made",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee applies",
+                "effect_in_scenario": "The customer is charged a cancellation fee"
+              },
+              {
+                "id": "o2",
+                "label": "No fee applies",
+                "effect_in_scenario": "The customer is not charged a cancellation fee"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "The fee applies only when cancellation is within 12 hours of the visit.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "Choosing whether to apply a cancellation fee changes the observable behavior of the customer being charged or not, which is a critical aspect of the user experience and financial management in the clinic scheduling app.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "The fee applies only when cancellation is within 12 hours of the visit."
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "unavailable_slot_duration",
+            "summary": "How long a slot is blocked when a clinic is unavailable",
+            "reasons": [
+              "number(s) not present in the requirement or context: 5"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "reminder_lead_time",
+            "summary": "How long before an appointment the reminder is sent",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "cancellation_fee_condition",
+            "summary": "When a cancellation fee applies",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_condition'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "cancellation_fee_condition",
+            "summary": "When a cancellation fee applies",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_condition'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "reminder_lead_time",
+            "summary": "How long before a class the reminder is sent",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "cancellation_fee_condition",
+              "text": "When a cancellation is made, how does the app determine whether to apply a cancellation fee?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Fee applies"
+                },
+                {
+                  "id": "o2",
+                  "label": "No fee applies"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "custom_text",
+            "selected_option_id": null,
+            "raw_answer": "The fee applies only when cancellation is within 12 hours of the visit.",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "finalising",
+        "stop_reason": "no_unresolved",
+        "final_spec": null
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "acceptance criteria or scenarios introduce behavior not traceable to source: receive",
+        "raw_model_output": "{\n  \"requirement_statement\": \"Build a clinic scheduling app. Patients can book and reschedule visits, clinics can block unavailable slots, and the app sends reminders before appointments. Patients may cancel appointments, and cancellation fees may apply. When a cancellation is made, the app determines whether to apply a cancellation fee based on the condition that the fee applies only when cancellation is within 12 hours of the visit.\",\n  \"acceptance_criteria\": [\n    {\n      \"id\": \"A1\",\n      \"text\": \"Patients can book and reschedule appointments.\"\n    },\n    {\n      \"id\": \"A2\",\n      \"text\": \"Clinics can block unavailable slots.\"\n    },\n    {\n      \"id\": \"A3\",\n      \"text\": \"The app sends reminders before appointments.\"\n    },\n    {\n      \"id\": \"A4\",\n      \"text\": \"Patients can cancel appointments, and the app applies a cancellation fee if the cancellation is within 12 hours of the visit.\"\n    }\n  ],\n  \"scenarios\": [\n    {\n      \"id\": \"S1\",\n      \"title\": \"Patient books an appointment\",\n      \"given\": \"A patient has booked an appointment with a clinic.\",\n      \"when\": \"The patient reschedules the appointment.\",\n      \"then\": \"The appointment is rescheduled successfully.\"\n    },\n    {\n      \"id\": \"S2\",\n      \"title\": \"Clinic blocks an unavailable slot\",\n      \"given\": \"A clinic has an available slot for an appointment.\",\n      \"when\": \"The clinic blocks the slot.\",\n      \"then\": \"The slot is no longer available for booking.\"\n    },\n    {\n      \"id\": \"S3\",\n      \"title\": \"App sends appointment reminder\",\n      \"given\": \"An appointment is scheduled in the future.\",\n      \"when\": \"The app sends a reminder to the patient.\",\n      \"then\": \"The patient receives the appointment reminder.\"\n    },\n    {\n      \"id\": \"S4\",\n      \"title\": \"Patient cancels appointment within 12 hours\",\n      \"given\": \"A patient has booked an appointment within 12 hours of the visit.\",\n      \"when\": \"The patient cancels the appointment.\",\n      \"then\": \"The app applies a cancellation fee to the patient's account.\"\n    },\n    {\n      \"id\": \"S5\",\n      \"title\": \"Patient cancels appointment more than 12 hours in advance\",\n      \"given\": \"A patient has booked an appointment more than 12 hours in advance.\",\n      \"when\": \"The patient cancels the appointment.\",\n      \"then\": \"The app does not apply a cancellation fee to the patient's account.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "case_id": "equipment-rental-conflict",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+      "question_budget": 4,
+      "phase": "finalising",
+      "stop_reason": "no_unresolved",
+      "status": "failed",
+      "session": {
+        "session_id": "4ae5c887c0ec463983ff1152171db102",
+        "requirement": {
+          "text": "Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "cancellation_fee_policy_conflict": {
+            "key": "cancellation_fee_policy_conflict",
+            "anchor": "cancellation fees apply to all cancellations",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "Which cancellation fee rule applies",
+            "divergence_scenario": "A customer cancels before pickup and the two stated rules produce different charges",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee-free until pickup",
+                "effect_in_scenario": "The customer cancels before pickup without paying a fee"
+              },
+              {
+                "id": "o2",
+                "label": "Fee on every cancellation",
+                "effect_in_scenario": "The customer is charged a fee for the cancellation"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "Cancellations made before pickup are fee-free; a fee applies after pickup time.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "The two stated rules produce different charges for the same cancellation scenario, leading to confusion and potential disputes between the customer and the staff. The policy conflict could result in a customer being charged a fee for a cancellation that should be fee-free, which is a significant change in the customer's experience and could affect their satisfaction and future behavior.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "Cancellations made before pickup are fee-free; a fee applies after pickup time."
+          },
+          "pickup_time": {
+            "key": "pickup_time",
+            "anchor": "pickup time",
+            "category": "boundary",
+            "decision_type": "value",
+            "summary": "When to send pickup instructions",
+            "divergence_scenario": "Customers receive pickup instructions at different times and are confused",
+            "outcomes": [],
+            "parameter_name": "pickup_time",
+            "parameter_unit": "hours",
+            "evidence": null,
+            "evidence_verdict": "none_found",
+            "is_material": false,
+            "impact_level": null,
+            "impact_reason": "Choosing a specific pickup time does not directly change observable behavior, acceptance criteria, or an important user-visible result. The confusion described is more related to the timing of instructions rather than the decision itself.",
+            "status": "not_material",
+            "chosen_outcome_id": null,
+            "resolved_value": null
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "email_notification_time",
+            "summary": "When to send email notification",
+            "reasons": [
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 0
+          },
+          {
+            "raw_key": "cancellation_fee_policy",
+            "summary": "Which cancellation fee rule applies: Cancellations made before pickup are fee-free; a fee applies after pickup time.",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_policy_conflict'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "cancellation_fee_policy",
+            "summary": "Which cancellation fee rule applies: Cancellations made before pickup are fee-free; a fee applies after pickup time.",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_policy_conflict'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "cancellation_fee_policy_conflict",
+              "text": "Which cancellation fee rule will be applied when a customer cancels their rental before pickup: a fee-free policy until pickup time, or a policy requiring a fee for every cancellation?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Fee-free until pickup"
+                },
+                {
+                  "id": "o2",
+                  "label": "Fee on every cancellation"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "custom_text",
+            "selected_option_id": null,
+            "raw_answer": "Cancellations made before pickup are fee-free; a fee applies after pickup time.",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "finalising",
+        "stop_reason": "no_unresolved",
+        "final_spec": null
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "conflicting cancellation fee rules cannot be presented as settled behavior",
+        "raw_model_output": "{\n  \"requirement_statement\": \"Build an equipment rental app. Customers can reserve available equipment and receive pickup instructions by email. The policy says customers may cancel any rental without a fee up to pickup time, but it also says cancellation fees apply to all cancellations. Staff can mark equipment unavailable for maintenance.\",\n  \"acceptance_criteria\": [\n    {\n      \"id\": \"A1\",\n      \"text\": \"Customers can reserve equipment and receive pickup instructions by email.\"\n    },\n    {\n      \"id\": \"A2\",\n      \"text\": \"Customers may cancel any rental without a fee up to pickup time.\"\n    },\n    {\n      \"id\": \"A3\",\n      \"text\": \"Cancellations made before pickup are fee-free; a fee applies after pickup time.\"\n    },\n    {\n      \"id\": \"A4\",\n      \"text\": \"Staff can mark equipment as unavailable for maintenance.\"\n    }\n  ],\n  \"scenarios\": [\n    {\n      \"id\": \"S1\",\n      \"title\": \"Customer reserves equipment and receives pickup instructions\",\n      \"given\": \"A customer reserves equipment and receives pickup instructions by email.\",\n      \"when\": \"The customer cancels the rental before the pickup time.\",\n      \"then\": \"The customer does not incur a cancellation fee.\"\n    },\n    {\n      \"id\": \"S2\",\n      \"title\": \"Customer cancels rental after pickup time\",\n      \"given\": \"A customer reserves equipment and receives pickup instructions by email, and then cancels the rental after the pickup time.\",\n      \"when\": \"The customer cancels the rental after the pickup time.\",\n      \"then\": \"The customer incurs a cancellation fee.\"\n    },\n    {\n      \"id\": \"S3\",\n      \"title\": \"Staff marks equipment as unavailable for maintenance\",\n      \"given\": \"A customer cancels a rental before the pickup time and staff marks the equipment as unavailable for maintenance.\",\n      \"when\": \"The customer cancels the rental before the pickup time and staff marks the equipment as unavailable for maintenance.\",\n      \"then\": \"The equipment is marked as unavailable for maintenance.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "case_id": "pet-grooming-answer-partial-resolution",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+      "question_budget": 4,
+      "phase": "finalising",
+      "stop_reason": "no_unresolved",
+      "status": "failed",
+      "session": {
+        "session_id": "fc2e56b373ff4d78bb1b1ac4b0660cc0",
+        "requirement": {
+          "text": "Build a pet grooming booking app. Owners can book visits and cancel appointments; cancellation fees may apply. The app sends a reminder before each visit, and groomers can record completed services and notes.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {
+          "appointment_reminder_lead_time": {
+            "key": "appointment_reminder_lead_time",
+            "anchor": "sends a reminder before each visit",
+            "category": "temporal_sequence",
+            "decision_type": "value",
+            "summary": "How long before the event to send the reminder",
+            "divergence_scenario": "The reminder is sent at different times before the event",
+            "outcomes": [],
+            "parameter_name": "reminder lead time",
+            "parameter_unit": "hours",
+            "evidence": {
+              "quote": "2 hours",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "medium",
+            "impact_reason": "The unresolved value changes when the user receives the reminder before the event.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "2 hours"
+          },
+          "cancellation_fee_condition": {
+            "key": "cancellation_fee_condition",
+            "anchor": "cancellation fees may apply",
+            "category": "rule",
+            "decision_type": "choice",
+            "summary": "When a cancellation fee applies",
+            "divergence_scenario": "A customer cancels and the fee policy determines whether a charge is made",
+            "outcomes": [
+              {
+                "id": "o1",
+                "label": "Fee applies",
+                "effect_in_scenario": "The customer is charged a cancellation fee"
+              },
+              {
+                "id": "o2",
+                "label": "No fee applies",
+                "effect_in_scenario": "The customer is not charged a cancellation fee"
+              }
+            ],
+            "parameter_name": "",
+            "parameter_unit": "",
+            "evidence": {
+              "quote": "Charge the fee only when an appointment is cancelled within 12 hours of its start.",
+              "source": "user_answer",
+              "supported_outcome_id": null,
+              "excludes_others": false,
+              "exclusion_reason": "",
+              "verified": false,
+              "start": null,
+              "end": null
+            },
+            "evidence_verdict": null,
+            "is_material": true,
+            "impact_level": "high",
+            "impact_reason": "Choosing whether to apply a cancellation fee changes the observable behavior of the customer, as they either pay a fee or not, which directly impacts their financial transaction with the app and their perception of the service.",
+            "status": "resolved_by_user",
+            "chosen_outcome_id": null,
+            "resolved_value": "Charge the fee only when an appointment is cancelled within 12 hours of its start."
+          }
+        },
+        "rejected": [
+          {
+            "raw_key": "cancellation_fee_condition",
+            "summary": "When a cancellation fee applies",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_condition'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "appointment_reminder_lead_time",
+            "summary": "How long before a visit the reminder is sent",
+            "reasons": [
+              "duplicate of existing decision 'appointment_reminder_lead_time'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 1
+          },
+          {
+            "raw_key": "cancellation_fee_condition",
+            "summary": "When a cancellation fee applies",
+            "reasons": [
+              "duplicate of existing decision 'cancellation_fee_condition'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded"
+            ],
+            "analysis_pass": 2
+          },
+          {
+            "raw_key": "appointment_reminder_lead_time",
+            "summary": "How long before the event to send the reminder",
+            "reasons": [
+              "duplicate of existing decision 'appointment_reminder_lead_time'",
+              "anchor not found verbatim in the requirement, context or user answers: the candidate is not grounded",
+              "value parameter appears to be already specified by a quantity in the requirement or context"
+            ],
+            "analysis_pass": 2
+          }
+        ],
+        "turns": [
+          {
+            "index": 1,
+            "question": {
+              "decision_key": "cancellation_fee_condition",
+              "text": "When a cancellation fee applies, what happens to the customer in the pet grooming booking app?",
+              "answer_mode": "pick",
+              "options": [
+                {
+                  "id": "o1",
+                  "label": "Fee applies"
+                },
+                {
+                  "id": "o2",
+                  "label": "No fee applies"
+                }
+              ],
+              "allow_custom": true
+            },
+            "answer_kind": "custom_text",
+            "selected_option_id": null,
+            "raw_answer": "Charge the fee only when an appointment is cancelled within 12 hours of its start.",
+            "interpreted_statement": null
+          },
+          {
+            "index": 2,
+            "question": {
+              "decision_key": "appointment_reminder_lead_time",
+              "text": "What is the range of hours before the event that the reminder should be sent?",
+              "answer_mode": "value_input",
+              "options": [],
+              "allow_custom": true
+            },
+            "answer_kind": "value",
+            "selected_option_id": null,
+            "raw_answer": "2 hours",
+            "interpreted_statement": null
+          }
+        ],
+        "pending_question": null,
+        "question_budget": 4,
+        "phase": "finalising",
+        "stop_reason": "no_unresolved",
+        "final_spec": null
+      },
+      "error": {
+        "type": "ValueError",
+        "message": "acceptance criteria omit explicitly requested behavior: record",
+        "raw_model_output": "{\n  \"requirement_statement\": \"Build a pet grooming booking app where owners can book visits and cancel appointments with a cancellation fee applicable within 12 hours of the start, and the app sends a reminder 2 hours before each visit.\",\n  \"acceptance_criteria\": [\n    {\n      \"id\": \"A1\",\n      \"text\": \"Owners can book a pet grooming visit and cancel an appointment within 12 hours of its start, with a cancellation fee applicable.\"\n    },\n    {\n      \"id\": \"A2\",\n      \"text\": \"The app sends a reminder 2 hours before each pet grooming visit.\"\n    },\n    {\n      \"id\": \"A3\",\n      \"text\": \"If an appointment is cancelled within 12 hours of its start, a cancellation fee is charged.\"\n    }\n  ],\n  \"scenarios\": [\n    {\n      \"id\": \"S1\",\n      \"title\": \"Book a Pet Grooming Visit\",\n      \"given\": \"An owner wants to book a pet grooming visit.\",\n      \"when\": \"The owner books the visit and the app confirms the booking.\",\n      \"then\": \"The booking is recorded in the system and the owner receives a confirmation message.\"\n    },\n    {\n      \"id\": \"S2\",\n      \"title\": \"Cancel a Pet Grooming Appointment\",\n      \"given\": \"An owner wants to cancel a pet grooming appointment within 12 hours of its start.\",\n      \"when\": \"The owner cancels the appointment and the app sends a cancellation confirmation.\",\n      \"then\": \"The cancellation is recorded in the system, and the owner is charged a cancellation fee if applicable.\"\n    },\n    {\n      \"id\": \"S3\",\n      \"title\": \"Send Reminder for Pet Grooming Visit\",\n      \"given\": \"A pet grooming visit is scheduled in 2 hours.\",\n      \"when\": \"The app sends a reminder to the owner.\",\n      \"then\": \"The reminder is sent to the owner's registered email or phone number.\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "case_id": "coworking-question-budget",
+      "expected_behavior": {
+        "clarification_expected": true,
+        "appropriate_abstention_expected": false
+      },
+      "prompt": "Build a coworking space app. Members can reserve meeting rooms, cancel bookings, and report a no-show. The space charges a fee for late cancellations and no-shows, and sends booking reminders before the reservation.",
+      "question_budget": 1,
+      "phase": "analysing",
+      "stop_reason": null,
+      "status": "incomplete",
+      "session": {
+        "session_id": "0c4c2cbb427943df923966346a20140f",
+        "requirement": {
+          "text": "Build a coworking space app. Members can reserve meeting rooms, cancel bookings, and report a no-show. The space charges a fee for late cancellations and no-shows, and sends booking reminders before the reservation.",
+          "context": ""
+        },
+        "intent": null,
+        "decisions": {},
+        "rejected": [],
+        "turns": [],
+        "pending_question": null,
+        "question_budget": 1,
+        "phase": "analysing",
+        "stop_reason": null,
+        "final_spec": null
+      },
+      "error": {
+        "type": "KeyboardInterrupt",
+        "message": "Evaluator interrupted during initial analysis; no model response or pending question was returned."
+      }
+    }
+  ]
+}
