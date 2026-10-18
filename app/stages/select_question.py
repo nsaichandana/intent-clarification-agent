@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, Field
 
 from app.llm.base import BaseLLMClient
@@ -41,6 +43,78 @@ def _priority(decision: Decision) -> int:
     """Higher-impact decisions should be asked first."""
     priorities = {"high": 3, "medium": 2, "low": 1}
     return priorities.get(decision.impact_level.value, 0)
+
+
+def _decision_words(decision: Decision) -> set[str]:
+    text = " ".join((
+        decision.key,
+        decision.summary,
+        decision.parameter_name,
+        decision.parameter_unit,
+    )).casefold().replace("_", " ").replace("-", " ")
+    return set(re.findall(r"[a-z]+", text))
+
+
+def _is_failed_login_threshold(decision: Decision) -> bool:
+    words = _decision_words(decision)
+    unit = decision.parameter_unit.casefold().strip()
+    return (
+        decision.decision_type.value == "value"
+        and unit in {"attempt", "attempts"}
+        and {"failed", "login"}.issubset(words)
+        and bool(words & {"threshold", "trigger", "count", "number", "before"})
+    )
+
+
+def _is_account_lock_duration(decision: Decision) -> bool:
+    words = _decision_words(decision)
+    unit = decision.parameter_unit.casefold().strip()
+    time_units = {
+        "second", "seconds", "minute", "minutes", "hour", "hours",
+        "day", "days", "week", "weeks", "month", "months",
+    }
+    return (
+        decision.decision_type.value == "value"
+        and unit in time_units
+        and bool(words & {"account", "accounts"})
+        and bool(words & {"lock", "locked", "locking", "lockout"})
+        and bool(words & {"duration", "long", "remain", "remaining", "unlock"})
+    )
+
+
+def _priority_pool(session: Session, unresolved: list[Decision]) -> list[Decision]:
+    """Order the account-lock trigger and duration as a two-step clarification.
+
+    This narrow rule applies only when the source requirement concerns failed
+    login attempts locking an account. Other decisions retain impact ranking.
+    """
+    requirement_words = set(re.findall(r"[a-z]+", session.requirement.text.casefold()))
+    if not {"account", "failed", "login", "attempts"}.issubset(requirement_words):
+        return unresolved
+    if not requirement_words & {"lock", "locks", "locked", "locking"}:
+        return unresolved
+
+    thresholds = [decision for decision in unresolved if _is_failed_login_threshold(decision)]
+    durations = [decision for decision in unresolved if _is_account_lock_duration(decision)]
+
+    if thresholds and durations:
+        # Defer duration until the trigger count has been answered.
+        duration_keys = {decision.key for decision in durations}
+        return [decision for decision in unresolved if decision.key not in duration_keys]
+
+    threshold_resolved = any(
+        _is_failed_login_threshold(decision)
+        and decision.status in (
+            DecisionStatus.RESOLVED_BY_USER,
+            DecisionStatus.RESOLVED_BY_TEXT,
+        )
+        for decision in session.decisions.values()
+    )
+    if durations and threshold_resolved:
+        # Once the threshold is settled, ask the remaining lock duration next.
+        return durations
+
+    return unresolved
 
 
 def _question_prompt(decision: Decision, session: Session) -> str:
@@ -88,7 +162,14 @@ def run_question_selection(
         raise ValueError("the question budget has been exhausted")
 
     # Python selects the decision; the LLM only writes its question.
-    decision = max(unresolved, key=_priority)
+    priority_pool = _priority_pool(session, unresolved)
+    decision = min(
+        priority_pool,
+        key=lambda item: (
+            -_priority(item),
+            item.key,
+        ),
+    )
 
     proposal = llm.generate_structured(
         system=SYSTEM_PROMPT,

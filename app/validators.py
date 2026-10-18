@@ -234,6 +234,35 @@ def locate_quote(quote: str, source: str) -> tuple[str, int, int] | None:
         return None
     end = index + len(cleaned)
     return haystack[index:end], index, end
+
+
+def explicit_cancellation_fee_conflict(
+    sources: Sequence[str],
+) -> tuple[str, str] | None:
+    """Return exact clauses when a fee-free boundary conflicts with fees on all cancellations.
+
+    The deliberately narrow pair avoids inferring a contradiction from an
+    unspecified cancellation policy.
+    """
+    fee_free = re.compile(
+        r"\b(?:cancel\w*|cancellation\w*)\b[^.]{0,100}"
+        r"\b(?:without\s+(?:a\s+)?fee|fee[- ]free)\b[^.]{0,80}"
+        r"\b(?:up\s+to|until|before)\s+[^.]{1,40}",
+        re.IGNORECASE,
+    )
+    all_fee = re.compile(
+        r"\b(?:cancellation\s+)?fees?\s+(?:apply|are\s+charged|will\s+be\s+charged)"
+        r"\s+to\s+all\s+cancellations\b",
+        re.IGNORECASE,
+    )
+    for source in sources:
+        free_match = fee_free.search(source)
+        fee_match = all_fee.search(source)
+        if free_match and fee_match:
+            return free_match.group(0), fee_match.group(0)
+    return None
+
+
 @dataclass(frozen=True)
 class AuditResult:
     verdict: EvidenceVerdict
@@ -356,6 +385,120 @@ def _contradicts_explicit_permanent_deletion(
     return False
 
 
+_CONCEPTUAL_VALUE_TERMS = re.compile(
+    r"\b(?:permission|permissions|authori[sz]ation|authori[sz]ations|"
+    r"role|roles|user|users)\b",
+    re.IGNORECASE,
+)
+_QUANTITY_MARKERS = re.compile(
+    r"\b(?:number|count|threshold|amount|quantity|total|maximum|minimum|"
+    r"limit|max|min)\b",
+    re.IGNORECASE,
+)
+_MEASURABLE_UNITS = {
+    "attempt", "attempts", "second", "seconds", "minute", "minutes",
+    "hour", "hours", "day", "days", "week", "weeks", "month", "months",
+    "year", "years", "byte", "bytes", "kb", "mb", "gb", "kilobytes",
+    "megabytes", "gigabytes",
+}
+
+
+def _is_non_quantitative_value_parameter(
+    parameter_name: str,
+    parameter_unit: str,
+) -> bool:
+    """Reject role/permission labels masquerading as VALUE quantities.
+
+    A role or permission may still be counted: an explicit quantity marker
+    keeps candidates such as "number of roles" valid. Recognized measurement
+    units also remain valid for parameters such as a permission expiry period.
+    """
+    name = parameter_name.replace("_", " ")
+    unit = parameter_unit.strip().casefold()
+    is_conceptual = bool(_CONCEPTUAL_VALUE_TERMS.search(f"{name} {unit}"))
+    has_quantity_marker = bool(_QUANTITY_MARKERS.search(f"{name} {unit}"))
+    has_measurement_unit = unit in _MEASURABLE_UNITS
+    return is_conceptual and not (has_quantity_marker or has_measurement_unit)
+
+
+def _unsupported_confirmation(proposal: CandidateProposal, sources: Sequence[str]) -> bool:
+    """Confirmation behavior must be mentioned by a supplied source."""
+    candidate_text = " ".join(
+        [
+            proposal.key,
+            proposal.anchor,
+            proposal.summary,
+            proposal.divergence_scenario,
+            proposal.parameter_name,
+            proposal.parameter_unit,
+            *(outcome.label for outcome in proposal.outcomes),
+            *(outcome.effect_in_scenario for outcome in proposal.outcomes),
+        ]
+    )
+    source_text = " ".join(source for source in sources if source)
+    mentions_confirmation = re.search(
+        r"\bconfirm(?:ation|ations|ed|ing|s)?\b", candidate_text, re.IGNORECASE
+    )
+    confirmation_is_grounded = re.search(
+        r"\bconfirm(?:ation|ations|ed|ing|s)?\b", source_text, re.IGNORECASE
+    )
+    return bool(mentions_confirmation and not confirmation_is_grounded)
+
+
+def _unsupported_batch_behavior(
+    proposal: CandidateProposal,
+    sources: Sequence[str],
+) -> bool:
+    """Batch behavior needs explicit source evidence."""
+    candidate_text = _proposal_text(proposal)
+    source_text = " ".join(sources)
+    mentions_batch = re.search(r"\b(?:batch|bulk)\b", candidate_text, re.IGNORECASE)
+    batch_is_grounded = re.search(r"\b(?:batch|bulk)\b", source_text, re.IGNORECASE)
+    return bool(mentions_batch and not batch_is_grounded)
+
+
+def _unsupported_permanent_deletion_trigger(
+    proposal: CandidateProposal,
+    sources: Sequence[str],
+) -> bool:
+    """Do not invent a trigger/count for an explicitly permanent delete action."""
+    source_text = " ".join(sources)
+    explicit_permanent_deletion = bool(
+        re.search(r"\bpermanent(?:ly)?\b", source_text, re.IGNORECASE)
+        and re.search(r"\bdelet\w*\b", source_text, re.IGNORECASE)
+    )
+    if not explicit_permanent_deletion:
+        return False
+
+    candidate_text = _proposal_text(proposal)
+    deletion_topic = bool(
+        re.search(r"\bdelet\w*\b", candidate_text, re.IGNORECASE)
+        and re.search(r"\bposts?\b", candidate_text, re.IGNORECASE)
+    )
+    invents_trigger = bool(
+        re.search(r"\b(?:trigger|attempt|count|threshold)\w*\b", candidate_text, re.IGNORECASE)
+    )
+    trigger_is_grounded = bool(
+        re.search(r"\b(?:trigger|attempt|count|threshold)\w*\b", source_text, re.IGNORECASE)
+    )
+    return deletion_topic and invents_trigger and not trigger_is_grounded
+
+
+def _proposal_text(proposal: CandidateProposal) -> str:
+    return " ".join(
+        [
+            proposal.key,
+            proposal.anchor,
+            proposal.summary,
+            proposal.divergence_scenario,
+            proposal.parameter_name,
+            proposal.parameter_unit,
+            *(outcome.label for outcome in proposal.outcomes),
+            *(outcome.effect_in_scenario for outcome in proposal.outcomes),
+        ]
+    ).replace("_", " ")
+
+
 def _normalise_word(token: str) -> str:
     """Lightweight singular/plural normalisation for overlap checks."""
     token = token.lower()
@@ -391,6 +534,17 @@ def _unsupported_time_duration(
         return False
 
     source_text = " ".join(source for source in sources if source).lower()
+    # A missing reminder lead time is the parameter being clarified, not an
+    # invented duration that replaces the event boundary. Exact anchor
+    # grounding and all other candidate safeguards still apply downstream.
+    if (
+        re.search(r"\breminders?\b", candidate_text)
+        and re.search(r"\breminders?\s+before\b", source_text)
+        and re.search(r"\breminders?\s+before\b", proposal.anchor, re.IGNORECASE)
+        and re.search(r"\b(?:lead|time|how long)\b", candidate_text)
+    ):
+        return False
+
     permanent_deletion = bool(
         re.search(r"\bpermanent(?:ly)?\b", source_text)
         and re.search(r"\bdelet(?:e|es|ed|ing|ion)\b", source_text)
@@ -566,7 +720,27 @@ def candidate_to_decision(
     roles = find_ungrounded_terms(" . ".join(all_text), ROLE_TERMS, grounding)
     if roles:
         reasons.append(f"role(s) not present in the requirement or context: {', '.join(roles)}")
-    numbers = find_ungrounded_numbers(" . ".join(all_text), *grounding_parts)
+    if _unsupported_confirmation(proposal, grounding_parts):
+        reasons.append(
+            "confirmation behavior is unsupported by the requirement, context, or user answers"
+        )
+    if _unsupported_batch_behavior(proposal, grounding_parts):
+        reasons.append(
+            "batch behavior is unsupported by the requirement, context, or user answers"
+        )
+    if _unsupported_permanent_deletion_trigger(proposal, grounding_parts):
+        reasons.append(
+            "deletion trigger or count is unsupported for explicit permanent deletion"
+        )
+    # A divergence scenario is an internal thought experiment used to show
+    # why a decision matters; example quantities there must not invalidate an
+    # otherwise grounded decision candidate. Quantities in summaries, parameter
+    # labels/units, outcome labels, and outcome effects remain user-visible or
+    # decision-defining and must be grounded.
+    number_guard_text = " . ".join(
+        user_facing + [o.effect_in_scenario for o in outcomes]
+    )
+    numbers = find_ungrounded_numbers(number_guard_text, *grounding_parts)
     if numbers:
         reasons.append(f"number(s) not present in the requirement or context: {', '.join(numbers)}")
 
@@ -581,6 +755,13 @@ def candidate_to_decision(
         reasons.append(
             "value parameter appears to be already specified "
             "by a quantity in the requirement or context"
+        )
+    if (
+        proposal.decision_type is DecisionType.VALUE
+        and _is_non_quantitative_value_parameter(parameter_name, parameter_unit)
+    ):
+        reasons.append(
+            "VALUE candidate describes a permission or role, not a quantitative parameter"
         )
     if not reasons:
         try:
@@ -643,4 +824,4 @@ def convert_candidates(
             known.add(result.key)
         else:
             rejected.append(result)
-    return accepted, rejected   
+    return accepted, rejected

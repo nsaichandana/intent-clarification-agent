@@ -72,6 +72,307 @@ def test_valid_candidate_enters_state_as_a_candidate():
     assert after.phase is Phase.ANALYSING
 
 
+def test_ambiguous_deletion_candidate_is_reversible_versus_final():
+    candidate = choice_candidate(
+        key="post_deletion_semantics",
+        summary="Whether a deleted post can be restored",
+        divergence_scenario="The user changes their mind after deleting a post",
+        outcomes=[
+            OutcomeProposal(
+                label="Recoverable",
+                effect_in_scenario="The user can restore the post",
+            ),
+            OutcomeProposal(
+                label="Final",
+                effect_in_scenario="The user cannot restore the post",
+            ),
+        ],
+    )
+
+    after = analyse(FakeLLM([reply(candidate)]), create_session(DELETE))
+
+    decision = after.decisions["post_deletion_semantics"]
+    assert decision.decision_type is DecisionType.CHOICE
+    assert [outcome.label for outcome in decision.outcomes] == ["Recoverable", "Final"]
+
+
+def test_failed_login_threshold_is_a_value_with_a_verbatim_anchor():
+    candidate = choice_candidate(
+        key="failed_login_attempts_threshold",
+        anchor="failed login attempts",
+        category=Category.FAILURE,
+        decision_type=DecisionType.VALUE,
+        summary="Number of failed login attempts before account lock",
+        parameter_name="number of failed login attempts",
+        parameter_unit="attempts",
+        outcomes=[],
+    )
+
+    after = analyse(FakeLLM([reply(candidate)]), create_session(LOCKOUT))
+
+    decision = after.decisions["failed_login_attempts_threshold"]
+    assert decision.decision_type is DecisionType.VALUE
+    assert decision.anchor == "failed login attempts"
+    assert decision.parameter_unit == "attempts"
+    assert decision.outcomes == ()
+
+
+def test_ambiguous_post_deletion_replaces_irrelevant_authorization_with_semantics():
+    authorization = choice_candidate(
+        key="post_deletion_permission",
+        category=Category.AUTHORIZATION,
+        summary="Who can delete their own posts",
+        outcomes=[
+            OutcomeProposal(label="Only the creator", effect_in_scenario="Only the creator can delete"),
+            OutcomeProposal(label="Anyone", effect_in_scenario="Anyone can delete a post"),
+        ],
+    )
+
+    after = analyse(FakeLLM([reply(authorization)]), create_session(DELETE))
+
+    decision = after.decisions["post_deletion_semantics"]
+    assert decision.anchor == "delete their posts"
+    assert decision.category is Category.STATE
+    assert [outcome.label for outcome in decision.outcomes] == ["Recoverable", "Final"]
+    assert not any("permission" in key for key in after.decisions)
+
+
+def test_relevant_deletion_candidate_repairs_only_to_an_exact_source_anchor():
+    semantic = choice_candidate(
+        key="post_deletion_semantics",
+        anchor="users_can_delete_posts",
+        summary="Whether deletion is reversible",
+        outcomes=[
+            OutcomeProposal(label="Recoverable", effect_in_scenario="The user can restore the post"),
+            OutcomeProposal(label="Final", effect_in_scenario="The user cannot restore the post"),
+        ],
+    )
+    after = analyse(FakeLLM([reply(semantic)]), create_session(DELETE))
+    assert after.decisions["post_deletion_semantics"].anchor == "delete their posts"
+
+
+def test_explicit_permanent_deletion_does_not_gain_a_deterministic_candidate():
+    confirmation = choice_candidate(
+        key="post_deletion_confirmation",
+        anchor="permanently delete their posts",
+        summary="Whether confirmation is required",
+        outcomes=[
+            OutcomeProposal(label="Confirm", effect_in_scenario="The user confirms before deletion"),
+            OutcomeProposal(label="No prompt", effect_in_scenario="Deletion happens immediately"),
+        ],
+    )
+    trigger = choice_candidate(
+        key="post_deletion_triggers",
+        anchor="permanently delete their posts",
+        decision_type=DecisionType.VALUE,
+        summary="How many attempts trigger permanent deletion",
+        parameter_name="deletion attempts",
+        parameter_unit="attempts",
+        outcomes=[],
+    )
+
+    after = analyse(
+        FakeLLM([reply(confirmation, trigger)]),
+        create_session("Users can permanently delete their posts."),
+    )
+
+    assert after.decisions == {}
+    reasons = [reason for item in after.rejected for reason in item.reasons]
+    assert any("confirmation behavior is unsupported" in reason for reason in reasons)
+    assert any("deletion trigger or count is unsupported" in reason for reason in reasons)
+
+
+def test_lockout_threshold_replaces_bad_anchor_and_choice_with_grounded_value():
+    malformed_value = choice_candidate(
+        key="account_lock_threshold",
+        anchor="lock_account_after_failed_attempts",
+        category=Category.FAILURE,
+        decision_type=DecisionType.VALUE,
+        summary="How many failed login attempts trigger account lock",
+        parameter_name="threshold",
+        parameter_unit="login attempts",
+        outcomes=[],
+    )
+    malformed_choice = choice_candidate(
+        key="account_lock_threshold",
+        anchor="lock_account_after_failed_attempts",
+        category=Category.FAILURE,
+        summary="How many failed login attempts trigger account lock",
+    )
+
+    after = analyse(
+        FakeLLM([reply(malformed_choice, malformed_value)]),
+        create_session(LOCKOUT),
+    )
+
+    decision = after.decisions["account_lock_threshold"]
+    assert decision.anchor == "failed login attempts"
+    assert decision.decision_type is DecisionType.VALUE
+    assert decision.parameter_unit == "attempts"
+    assert decision.outcomes == ()
+
+
+def test_lockout_anchor_extraction_preserves_source_case_exactly():
+    requirement = "The system should lock an account after Failed Login Attempts."
+    malformed = choice_candidate(
+        key="account_lock_threshold",
+        anchor="account_lock_threshold",
+        category=Category.FAILURE,
+        decision_type=DecisionType.VALUE,
+        summary="How many failed login attempts trigger account lock",
+        parameter_name="threshold",
+        parameter_unit="attempts",
+        outcomes=[],
+    )
+    after = analyse(FakeLLM([reply(malformed)]), create_session(requirement))
+    assert after.decisions["account_lock_threshold"].anchor == "Failed Login Attempts"
+
+
+def test_failed_sign_in_threshold_variant_is_repaired_to_verbatim_source():
+    requirement = "The service locks an account after failed sign-in attempts."
+    candidate = choice_candidate(
+        key="failed_sign_in_threshold",
+        anchor="failed signin threshold",
+        category=Category.FAILURE,
+        decision_type=DecisionType.VALUE,
+        summary="Number of failed sign-in attempts before account lock",
+        parameter_name="number of failed sign-in attempts",
+        parameter_unit="attempts",
+        outcomes=[],
+    )
+
+    after = analyse(FakeLLM([reply(candidate)]), create_session(requirement))
+
+    assert after.decisions["failed_sign_in_threshold"].anchor == "failed sign-in attempts"
+    assert after.decisions["failed_sign_in_threshold"].decision_type is DecisionType.VALUE
+
+
+def test_explicit_cancellation_fee_conflict_is_created_from_verbatim_clause():
+    requirement = (
+        "Build an equipment rental app. Customers can reserve available equipment "
+        "and receive pickup instructions by email. The policy says customers may "
+        "cancel any rental without a fee up to pickup time, but it also says "
+        "cancellation fees apply to all cancellations."
+    )
+
+    after = analyse(FakeLLM([reply()]), create_session(requirement))
+
+    decision = after.decisions["cancellation_fee_policy_conflict"]
+    assert decision.anchor == "cancellation fees apply to all cancellations"
+    assert decision.decision_type is DecisionType.CHOICE
+    assert {outcome.label for outcome in decision.outcomes} == {
+        "Fee-free until pickup", "Fee on every cancellation"
+    }
+
+
+def test_cancellation_fee_may_apply_creates_condition_decision():
+    requirement = "Cancellation fees may apply."
+
+    after = analyse(FakeLLM([reply()]), create_session(requirement))
+
+    decision = after.decisions["cancellation_fee_condition"]
+    assert decision.anchor == "Cancellation fees may apply"
+    assert decision.decision_type is DecisionType.CHOICE
+    assert any("not charged" in o.effect_in_scenario for o in decision.outcomes)
+
+
+def test_may_charge_cancellation_fee_creates_grounded_condition_decision():
+    requirement = "The system may charge a cancellation fee."
+
+    after = analyse(FakeLLM([reply()]), create_session(requirement))
+
+    decision = after.decisions["cancellation_fee_condition"]
+    assert decision.anchor == "The system may charge a cancellation fee"
+    assert decision.decision_type is DecisionType.CHOICE
+    assert {outcome.label for outcome in decision.outcomes} == {"Fee applies", "No fee applies"}
+
+
+def test_may_charge_fee_with_explicit_condition_does_not_create_duplicate_decision():
+    requirement = "The system may charge a cancellation fee only when cancelled within 2 hours."
+
+    after = analyse(FakeLLM([reply()]), create_session(requirement))
+
+    assert "cancellation_fee_condition" not in after.decisions
+
+
+def test_refund_form_is_clarified_when_approved_return_form_is_unspecified():
+    requirement = "The shop provides a refund for an approved return."
+
+    after = analyse(FakeLLM([reply()]), create_session(requirement))
+
+    decision = after.decisions["approved_return_refund_method"]
+    assert decision.anchor == "refund for an approved return"
+    assert {outcome.label for outcome in decision.outcomes} == {
+        "Original payment method", "Store credit"
+    }
+
+
+def test_reminder_lead_time_uses_exact_source_anchor_and_not_frequency():
+    requirement = (
+        "Build a pet grooming booking app. The app sends a reminder before each visit."
+    )
+    frequency_candidate = choice_candidate(
+        key="reminder_frequency",
+        anchor="reminder cadence",
+        summary="How often reminders are sent",
+        outcomes=[
+            OutcomeProposal(label="Once", effect_in_scenario="One reminder is sent"),
+            OutcomeProposal(label="Repeated", effect_in_scenario="Reminders are sent repeatedly"),
+        ],
+    )
+
+    after = analyse(FakeLLM([reply(frequency_candidate)]), create_session(requirement))
+
+    decision = after.decisions["appointment_reminder_lead_time"]
+    assert decision.anchor == "sends a reminder before each visit"
+    assert decision.decision_type is DecisionType.VALUE
+    assert decision.parameter_name == "reminder lead time"
+    assert "reminder_frequency" not in after.decisions
+
+
+def test_file_size_candidate_repairs_to_the_exact_restriction_phrase():
+    requirement = (
+        "Build a design review portal. Designers can upload files. "
+        "The portal restricts the size of uploaded files."
+    )
+    candidate = choice_candidate(
+        key="maximum_upload_file_size",
+        anchor="maximum size limit for uploads",
+        category=Category.BOUNDARY,
+        decision_type=DecisionType.VALUE,
+        summary="Maximum uploaded file size",
+        divergence_scenario="A designer uploads files above or below the limit and acceptance differs",
+        parameter_name="maximum file size",
+        parameter_unit="MB",
+        outcomes=[],
+    )
+
+    after = analyse(FakeLLM([reply(candidate)]), create_session(requirement))
+
+    assert after.decisions["maximum_upload_file_size"].anchor == "restricts the size of uploaded files"
+
+
+def test_explicitly_specified_fee_reminder_refund_and_file_size_do_not_create_questions():
+    requirement = (
+        "Cancellation fees may apply only when an appointment is cancelled within 12 hours. "
+        "The shop refunds approved returns to the original payment method. "
+        "The app sends a reminder 2 hours before each visit. "
+        "The portal restricts the size of uploaded files to 10MB."
+    )
+
+    after = analyse(FakeLLM([reply()]), create_session(requirement))
+
+    assert after.decisions == {}
+
+
+def test_unrelated_invalid_anchor_is_not_repaired_by_targeted_rules():
+    candidate = choice_candidate(anchor="account_lock_threshold", key="password_reset_notice")
+    after = analyse(FakeLLM([reply(candidate)]), create_session(RESET))
+    assert after.decisions == {}
+    assert len(after.rejected) == 1
+    assert "anchor not found verbatim" in after.rejected[0].reasons[0]
+
+
 def test_input_session_is_not_modified():
     before = create_session(DELETE)
     analyse(FakeLLM([reply(choice_candidate())]), before)
@@ -120,7 +421,8 @@ def test_candidate_with_a_role_the_requirement_never_names_is_rejected():
     llm = FakeLLM([reply(choice_candidate(key="post_delete_permission", category=Category.AUTHORIZATION,
                                           outcomes=outcomes))])
     after = analyse(llm, create_session(DELETE))
-    assert after.decisions == {} and "role(s)" in after.rejected[0].reasons[0]
+    assert list(after.decisions) == ["post_deletion_semantics"]
+    assert any("role(s)" in reason for item in after.rejected for reason in item.reasons)
 
 
 # ---------------------------------------------------------------------------
@@ -130,7 +432,7 @@ def test_candidate_with_a_role_the_requirement_never_names_is_rejected():
 FIVE_KEYS = [
     "post_deletion_semantics",
     "deleted_content_visibility",
-    "deletion_confirmation_prompt",
+    "post_deletion_state",
     "deletion_notification_recipients",
     "bulk_deletion_limit",
 ]
@@ -145,7 +447,11 @@ def test_no_more_than_three_candidates_enter_state():
 
 def test_more_than_three_outcomes_cannot_enter_state():
     four = [OutcomeProposal(label=f"Behaviour {n}", effect_in_scenario=f"effect {n}") for n in "abcd"]
-    after = analyse(FakeLLM([reply(choice_candidate(outcomes=four))]), create_session(DELETE))
+    candidate = choice_candidate(
+        summary="Whether deletion is reversible",
+        outcomes=four,
+    )
+    after = analyse(FakeLLM([reply(candidate)]), create_session(DELETE))
     assert after.decisions == {}
     assert any("at most 3" in reason for reason in after.rejected[0].reasons)
 
@@ -180,7 +486,13 @@ def test_requirement_a_never_appears_in_requirement_bs_prompts():
     first, second = llm.calls
     assert "failed login attempts" in first.user
     second_text = (second.system + second.user).lower()
-    for leaked in ("lock an account", "failed login", "lockout", "lockout_threshold"):
+    for leaked in (
+        "lock an account",
+        "failed login",
+        "lockout",
+        "lockout_threshold",
+        "failed_login_attempts_threshold",
+    ):
         assert leaked not in second_text
     assert second.user == f"Requirement: {RESET}"
     assert first.system == second.system  # the fixed prompt is identical for every requirement
@@ -220,6 +532,19 @@ def test_system_prompt_stays_short():
 def test_prompt_requires_an_anchor_and_allows_an_empty_answer():
     assert "anchor" in SYSTEM_PROMPT and "make both lists empty" in SYSTEM_PROMPT
     assert '"choice_candidates":[],"value_candidates":[]' in SYSTEM_PROMPT
+
+
+def test_prompt_encodes_deletion_and_missing_threshold_rules():
+    prompt = SYSTEM_PROMPT.lower()
+    assert "treat explicit irreversibility as settled" in prompt
+    assert "consider reversibility only when unspecified" in prompt
+    assert "do not default to authorization" in prompt
+    assert "infer confirmation steps or batch thresholds" in prompt
+    assert "explicit permanence rules out permanence questions" in prompt
+    assert "unsupported confirmation, trigger/count, or batch behavior" in prompt
+    assert "if no other material uncertainty is supported, make both lists empty" in prompt
+    assert "represent a missing count only as a value candidate" in prompt
+    assert "never offer numeric choices unless supplied sources contain the values" in prompt
 
 
 def test_worked_examples_in_the_prompt_are_valid():

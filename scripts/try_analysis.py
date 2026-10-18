@@ -18,8 +18,11 @@ Paste the printed output back into the chat, and upload the JSON file too.
 """
 
 import argparse
+import hashlib
+import inspect
 import json
 import os
+import re
 import sys
 import time
 
@@ -27,6 +30,8 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from app.llm.base import LLMError, LLMOutputError
 from app.llm.ollama_client import OllamaClient
+from app.prompts import analyse as analyse_prompt
+from app.prompts.analyse import SYSTEM_PROMPT
 from app.schemas import create_session
 from app.stages.analyse import run_analysis
 
@@ -48,6 +53,36 @@ HELDOUT_REQUIREMENTS = [
     "Customers can change their delivery address before the parcel is dispatched.",
     "The app should remove inactive users automatically.",
 ]
+
+
+class CountingOllamaClient(OllamaClient):
+    """Track physical chat requests, including structured-output retries."""
+
+    def __init__(self, *args, **kwargs):
+        self.model_calls = 0
+        super().__init__(*args, **kwargs)
+
+    def _complete(self, **kwargs):
+        self.model_calls += 1
+        return super()._complete(**kwargs)
+
+
+def benchmark_metadata(client: CountingOllamaClient) -> dict:
+    doc = inspect.getdoc(analyse_prompt) or ""
+    version = re.search(r"version\s+(\d+)", doc, re.IGNORECASE)
+    return {
+        "model": client.model,
+        "prompt_version": int(version.group(1)) if version else None,
+        "prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode("utf-8")).hexdigest(),
+        "configuration": {
+            "model": client.model,
+            "temperature": client.temperature,
+            "num_ctx": client.num_ctx,
+            "keep_alive": client.keep_alive,
+            "max_attempts": client.max_attempts,
+            "seed": 0,
+        },
+    }
 
 
 def describe_decision(decision) -> list[str]:
@@ -82,7 +117,7 @@ def main() -> None:
     else:
         requirements = args.requirements or CORE_REQUIREMENTS
 
-    client = OllamaClient.from_env()
+    client = CountingOllamaClient.from_env()
     print(f"Model: {client.model}   num_ctx: {client.num_ctx}   requirements: {len(requirements)}")
 
     runs = []
@@ -91,12 +126,21 @@ def main() -> None:
         print(f"Requirement: {text}")
         session = create_session(text)  # fresh, isolated session every time
         started = time.time()
+        calls_before = client.model_calls
         try:
             session, report = run_analysis(client, session)
         except LLMOutputError as error:
             print(f"  FAILED (model output never matched the schema): {error}")
             print(f"  last raw output: {error.raw_output[:300]!r}")
-            runs.append({"requirement": text, "error": str(error), "raw_reply": error.raw_output})
+            runs.append({
+                "requirement": text,
+                "context": session.requirement.context,
+                "user_answers": [turn.raw_answer for turn in session.turns],
+                "seconds": round(time.time() - started, 1),
+                "llm_calls": client.model_calls - calls_before,
+                "error": str(error),
+                "raw_reply": error.raw_output,
+            })
             continue
         except LLMError as error:
             print(f"  FAILED: {error}")
@@ -126,8 +170,13 @@ def main() -> None:
 
         runs.append({
             "requirement": text,
+            "context": session.requirement.context,
+            "user_answers": [turn.raw_answer for turn in session.turns],
             "seconds": round(elapsed, 1),
+            "llm_calls": client.model_calls - calls_before,
             "output_tokens": stats.get("output_tokens"),
+            "prompt_tokens": stats.get("prompt_tokens"),
+            "ollama_total_seconds": stats.get("total_seconds"),
             "proposed": report.proposed,
             "raw_reply": client.last_raw,
             "accepted": [session.decisions[k].model_dump(mode="json") for k in report.accepted],
@@ -136,7 +185,7 @@ def main() -> None:
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as handle:
-        json.dump({"model": client.model, "runs": runs}, handle, indent=2, ensure_ascii=False)
+        json.dump({**benchmark_metadata(client), "runs": runs}, handle, indent=2, ensure_ascii=False)
     print(f"\nSaved: {args.out}")
 
 

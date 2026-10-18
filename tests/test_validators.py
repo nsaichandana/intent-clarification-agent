@@ -332,6 +332,9 @@ def test_valid_choice_proposal_becomes_a_candidate_decision():
     assert [o.id for o in d.outcomes] == ["o1", "o2"]
 
 
+
+
+
 def test_example5_value_proposal_drops_invented_outcomes():
     invented = [
         OutcomeProposal(label="Lock after a few failures", effect_in_scenario="locks early"),
@@ -347,6 +350,76 @@ def test_numbers_in_a_value_parameter_are_rejected_when_ungrounded():
     r = candidate_to_decision(lockout_proposal(parameter_name="lock after 5 attempts"),
                               req("The system should lock an account after failed login attempts."))
     assert isinstance(r, RejectedCandidate) and "5" in r.reasons[0]
+
+
+def test_numeric_choice_alternatives_are_rejected_for_unspecified_login_threshold():
+    candidate = proposal(
+        key="failed_login_attempts_threshold",
+        anchor="failed login attempts",
+        category=Category.FAILURE,
+        summary="How many failed login attempts trigger the lock",
+        outcomes=[
+            OutcomeProposal(
+                label="Lock after 3 attempts",
+                effect_in_scenario="The account locks after 3 failed login attempts",
+            ),
+            OutcomeProposal(
+                label="Lock after 5 attempts",
+                effect_in_scenario="The account locks after 5 failed login attempts",
+            ),
+        ],
+    )
+
+    result = candidate_to_decision(
+        candidate,
+        req("The system should lock an account after failed login attempts."),
+    )
+
+    assert isinstance(result, RejectedCandidate)
+    assert any("number(s)" in reason and "3, 5" in reason for reason in result.reasons)
+
+
+@pytest.mark.parametrize(
+    "parameter_name, parameter_unit",
+    [
+        ("post_deletion_permission", "user"),
+        ("post_deletion_role", "role"),
+    ],
+)
+def test_permission_or_role_value_is_rejected_as_non_quantitative(
+    parameter_name,
+    parameter_unit,
+):
+    candidate = proposal(
+        key="post_deletion_permission",
+        anchor="delete their posts",
+        category=Category.AUTHORIZATION,
+        decision_type=DecisionType.VALUE,
+        summary="Who can delete their own posts",
+        outcomes=[],
+        parameter_name=parameter_name,
+        parameter_unit=parameter_unit,
+    )
+
+    result = candidate_to_decision(candidate, req("Users can delete their posts."))
+
+    assert isinstance(result, RejectedCandidate)
+    assert any("not a quantitative parameter" in reason for reason in result.reasons)
+
+
+def test_missing_login_threshold_remains_a_valid_quantitative_value():
+    result = candidate_to_decision(
+        lockout_proposal(
+            anchor="failed login attempts",
+            key="failed_login_attempts_threshold",
+            parameter_name="number of failed login attempts",
+        ),
+        req("The system should lock an account after failed login attempts."),
+    )
+
+    assert isinstance(result, Decision)
+    assert result.anchor == "failed login attempts"
+    assert result.decision_type is DecisionType.VALUE
 def test_specified_lockout_threshold_is_not_a_missing_value():
     requirement = req(
         "The system should lock an account after 3 failed login attempts."
@@ -454,6 +527,60 @@ def test_permanent_deletion_candidate_cannot_keep_post_visible():
 
     assert isinstance(result, RejectedCandidate)
 
+
+def test_confirmation_behavior_requires_support_in_a_supplied_source():
+    candidate = proposal(
+        key="post_deletion_confirmation",
+        anchor="delete their posts",
+        summary="Whether a confirmation prompt is required",
+        outcomes=[
+            OutcomeProposal(
+                label="Confirmation required",
+                effect_in_scenario="The user confirms before the action",
+            ),
+            OutcomeProposal(
+                label="No confirmation",
+                effect_in_scenario="The action proceeds without confirmation",
+            ),
+        ],
+    )
+
+    result = candidate_to_decision(candidate, req("Users can delete their posts."))
+
+    assert isinstance(result, RejectedCandidate)
+    assert any("confirmation behavior is unsupported" in reason for reason in result.reasons)
+
+
+def test_unsupported_batch_behavior_is_rejected():
+    candidate = proposal(
+        key="post_deletion_batch_limit",
+        anchor="delete their posts",
+        summary="Whether posts can be deleted in batches",
+        outcomes=[
+            OutcomeProposal(label="Batch deletion", effect_in_scenario="Posts are deleted in batches"),
+            OutcomeProposal(label="One at a time", effect_in_scenario="Posts are deleted one at a time"),
+        ],
+    )
+    result = candidate_to_decision(candidate, req("Users can delete their posts."))
+    assert isinstance(result, RejectedCandidate)
+    assert any("batch behavior is unsupported" in reason for reason in result.reasons)
+
+
+def test_unsupported_permanent_deletion_trigger_is_rejected_with_valid_anchor():
+    candidate = lockout_proposal(
+        key="post_deletion_triggers",
+        anchor="permanently delete their posts",
+        summary="How many attempts trigger permanent deletion",
+        parameter_name="deletion attempts",
+        parameter_unit="attempts",
+    )
+    result = candidate_to_decision(
+        candidate,
+        req("Users can permanently delete their posts."),
+    )
+    assert isinstance(result, RejectedCandidate)
+    assert any("deletion trigger or count is unsupported" in reason for reason in result.reasons)
+
 def test_event_boundary_does_not_imply_missing_duration():
     candidate = proposal(
         category=Category.BOUNDARY,
@@ -475,6 +602,29 @@ def test_event_boundary_does_not_imply_missing_duration():
     assert any(
         "time duration is unsupported" in reason for reason in result.reasons
     )
+
+
+def test_missing_reminder_lead_time_is_allowed_when_source_requires_pre_event_reminder():
+    candidate = proposal(
+        key="appointment_reminder_lead_time",
+        anchor="sends booking reminders before the reservation",
+        category=Category.TEMPORAL_SEQUENCE,
+        decision_type=DecisionType.VALUE,
+        layer=Layer.BEHAVIOUR,
+        summary="How long before the reservation the reminder is sent",
+        divergence_scenario="The reminder arrives at different times before the reservation",
+        parameter_name="reminder lead time",
+        parameter_unit="hours",
+        outcomes=[],
+    )
+
+    result = candidate_to_decision(
+        candidate,
+        req("The app sends booking reminders before the reservation."),
+    )
+
+    assert isinstance(result, Decision)
+    assert result.anchor == "sends booking reminders before the reservation"
 
 
 def test_permanent_deletion_does_not_imply_removal_duration():
@@ -723,3 +873,25 @@ def test_snake_case_identifiers_are_read_as_words():
     assert isinstance(snake, RejectedCandidate)
     assert isinstance(spaced, RejectedCandidate)
     assert snake.reasons == spaced.reasons
+
+
+def test_ungrounded_number_only_in_divergence_scenario_does_not_discard_decision():
+    """Internal examples must not erase a valid unresolved trigger threshold."""
+    candidate = proposal(
+        key="failed_login_threshold",
+        anchor="lock an account after failed login attempts",
+        summary="How many failed login attempts trigger an account lock",
+        divergence_scenario=(
+            "An account is locked after 3 failed attempts in one behaviour "
+            "but after 5 failed attempts in another"
+        ),
+        outcomes=[],
+        decision_type="value",
+        parameter_name="number of failed login attempts",
+        parameter_unit="attempts",
+    )
+    result = candidate_to_decision(
+        candidate,
+        req("The system should lock an account after failed login attempts."),
+    )
+    assert isinstance(result, Decision)

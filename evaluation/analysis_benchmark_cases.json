@@ -1,0 +1,8 @@
+[
+  {"requirement": "Users can permanently delete their posts.", "expected_behavior": "abstention_expected"},
+  {"requirement": "Users can delete their posts.", "expected_behavior": "clarification_expected"},
+  {"requirement": "The system should lock an account after failed login attempts.", "expected_behavior": "clarification_expected"},
+  {"requirement": "Users can permanently delete their posts.", "expected_behavior": "abstention_expected"},
+  {"requirement": "Users can delete their posts.", "expected_behavior": "clarification_expected"},
+  {"requirement": "The system should lock an account after failed login attempts.", "expected_behavior": "clarification_expected"}
+]
