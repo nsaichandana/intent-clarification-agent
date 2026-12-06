@@ -7,4 +7,4 @@ __pycache__/
 evaluation/analysis_run_latest.json
 *.log
 .env
-.env_example
+.env.example
