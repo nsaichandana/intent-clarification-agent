@@ -6,3 +6,5 @@ __pycache__/
 .streamlit/secrets.toml
 evaluation/analysis_run_latest.json
 *.log
+.env
+.env_example
