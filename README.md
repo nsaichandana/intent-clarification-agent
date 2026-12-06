@@ -261,6 +261,3 @@ Contributions, bug reports, and suggestions are welcome.
 
 GitHub: [@nsaichandana](https://github.com/nsaichandana)
 
-## License
-
-Add the project's chosen open-source license before redistributing or reusing the code under specific licensing terms.
